@@ -1,0 +1,62 @@
+<!doctype html><meta charset="utf-8"><script>
+const W=1024, FULL=1536;
+const cv=(w=W,h=FULL)=>Object.assign(document.createElement('canvas'),{width:w,height:h});
+const load=src=>new Promise((r,j)=>{let i=new Image();i.onload=()=>r(i);i.onerror=j;i.src=src;});
+const P=s=>new Path2D(s);
+const S=(id,z,path,anim)=>({id,z,path,anim});
+const panels=[
+ {id:2,y:350,h:420,outer:[[8,479],[1014,353],[1014,661],[8,766]],inner:[[15,486],[1007,363],[1007,654],[15,755]],layers:[
+  S('worker',245,'M269 433 Q281 414 305 415 L451 425 Q482 428 491 449 L492 494 Q516 511 531 525 Q539 534 529 540 L478 532 L472 565 Q487 573 475 592 Q466 601 456 599 L446 622 Q435 637 420 643 Q405 644 386 637 L389 650 Q400 660 388 675 L363 686 L306 686 L277 695 L227 700 Q224 712 214 720 Q210 731 198 731 Q188 731 182 723 Q164 734 149 720 Q135 716 128 711 L63 715 Q60 679 88 629 Q139 544 236 512 Q258 507 272 504 Z M110 689 Q142 600 245 550 L230 575 Q211 599 194 633 L225 657 Q188 651 159 669 Q139 678 126 694 Z','worker'),
+  S('cloud-a',252,'M435 648 Q438 629 456 625 Q465 623 472 627 Q476 603 494 599 Q512 573 538 574 Q560 572 574 586 Q591 582 604 596 Q618 608 617 624 Q629 635 633 650 Q635 667 623 676 Q602 691 578 688 Q555 700 532 690 Q515 701 493 695 Q474 699 459 689 Q437 686 432 668 Z','cloud'),
+  S('cloud-b',200,'M625 602 Q627 585 642 581 Q650 565 668 569 Q684 559 699 573 Q714 564 725 573 Q742 573 748 588 Q762 595 763 609 Q763 626 743 635 Q728 644 709 636 Q692 646 672 638 Q651 645 636 631 Q625 623 625 602 Z','cloud'),
+  S('cloud-c',163,'M746 578 Q751 561 766 560 Q774 549 793 554 Q803 558 808 565 Q820 560 831 572 Q843 580 844 594 Q841 610 829 615 Q812 624 800 618 Q786 626 769 618 Q756 619 746 607 Q741 593 746 578 Z','cloud'),
+  S('cloud-d',125,'M833 562 Q839 550 851 551 Q860 544 868 555 Q881 550 889 559 Q903 561 904 575 Q915 585 902 592 Q891 599 881 595 Q867 602 855 596 Q839 599 831 584 Z','cloud'),
+  S('cloud-e',88,'M897 551 Q902 541 912 542 Q919 535 929 544 Q941 539 948 553 Q956 561 945 571 Q934 581 926 575 Q913 581 901 573 Z','cloud'),
+  S('cloud-f',57,'M934 542 Q935 531 947 529 Q955 524 961 532 Q973 529 978 541 Q985 552 977 558 Q970 568 958 560 Q947 568 937 559 Z','cloud')
+ ]},
+ {id:3,y:670,h:490,outer:[[8,776],[1014,677],[1014,1148],[8,1084]],inner:[[15,783],[1007,685],[1007,1139],[15,1074]],layers:[
+  S('inspector',200,'M80 902 Q76 887 85 873 Q95 865 110 861 Q130 814 191 793 Q243 767 279 787 Q310 799 327 790 L338 778 Q341 741 370 737 L448 729 Q481 738 494 762 L493 792 Q518 818 518 831 L478 818 L475 845 Q473 875 450 903 Q434 918 405 919 L397 963 L340 963 L270 952 L233 938 L204 913 L164 909 Q161 934 145 941 Q132 945 125 936 Q113 947 100 940 Q88 940 80 927 Z M146 883 Q177 836 221 827 Q262 814 285 847 L260 868 Q240 889 231 915 Q208 901 185 906 Q171 909 161 919 Q163 899 146 883 Z','strikebody'),
+  S('stamper',285,'M402 921 Q452 885 489 843 Q530 807 585 796 Q600 766 629 756 Q654 721 701 716 Q756 714 790 738 Q822 759 819 795 Q848 824 822 858 Q814 882 785 894 L799 906 Q816 918 809 943 L796 996 Q790 1020 778 1035 L486 1000 Q467 990 472 960 L486 910 Q495 887 514 868 L469 907 Q437 929 406 936 Z','stamp'),
+  S('dirty-cloud',260,'M92 1003 Q87 985 102 974 Q116 966 123 970 Q116 950 131 938 Q143 925 155 926 Q156 914 176 906 Q194 897 214 907 Q230 896 249 908 Q262 917 269 933 Q286 929 294 944 Q301 960 294 974 Q310 975 318 989 Q328 1005 313 1021 Q302 1038 286 1036 Q273 1050 251 1040 Q229 1057 210 1049 Q198 1058 179 1048 Q157 1051 144 1040 Q125 1048 111 1035 Q97 1036 91 1019 Z','squash')
+ ]},
+ {id:4,y:1085,h:451,outer:[[8,1094],[1014,1168],[1014,1536],[8,1536]],inner:[[15,1103],[1007,1175],[1007,1536],[15,1536]],layers:[
+  S('reflection',100,'M523 1306 Q516 1285 527 1268 Q537 1251 553 1246 Q555 1227 574 1217 Q591 1202 609 1208 L616 1190 Q628 1165 661 1157 Q693 1150 713 1169 Q725 1182 726 1198 L752 1198 Q762 1202 755 1210 L727 1220 Q746 1215 765 1228 Q790 1242 792 1266 Q809 1284 805 1308 Q803 1328 786 1343 Q771 1352 750 1353 L761 1377 L766 1403 L766 1427 Q759 1433 753 1434 Q765 1450 760 1465 Q753 1476 741 1472 Q728 1479 719 1468 Q709 1455 718 1437 L729 1424 L729 1390 L711 1367 L696 1373 L697 1475 Q713 1481 719 1500 L656 1500 Q653 1486 663 1477 L663 1377 L645 1377 L644 1476 Q657 1483 654 1501 L592 1501 Q592 1485 609 1477 L613 1372 L589 1365 L578 1396 L577 1427 Q596 1440 597 1454 Q597 1470 582 1474 Q573 1480 560 1472 Q547 1469 544 1455 L541 1426 L538 1418 L542 1388 Q546 1369 560 1349 Q536 1336 523 1306 Z','reflect'),
+  S('puff-low',118,'M512 1222 Q511 1208 522 1202 Q528 1191 538 1199 Q553 1194 562 1209 Q574 1222 565 1237 Q555 1250 540 1247 Q527 1252 516 1239 Z','puff'),
+  S('puff-high',131,'M549 1171 Q551 1161 559 1160 Q569 1156 577 1164 Q586 1165 586 1175 Q588 1191 572 1194 Q559 1198 551 1187 Q547 1184 549 1171 Z','puff'),
+  S('foreground',275,'M187 1536 Q207 1500 229 1490 L241 1483 L240 1470 Q227 1472 217 1461 Q206 1455 204 1443 Q192 1432 190 1417 Q190 1397 207 1381 Q200 1363 211 1343 Q225 1310 252 1294 Q289 1262 328 1254 Q349 1251 361 1261 Q372 1271 370 1283 Q387 1284 400 1304 Q410 1327 410 1344 Q425 1343 415 1375 Q439 1383 429 1406 Q426 1412 415 1413 Q424 1430 420 1447 L418 1460 Q417 1484 387 1496 L355 1501 Q373 1515 389 1536 Z','foreground'),
+  S('speech',null,'M193 1203 Q191 1160 241 1147 Q278 1136 318 1145 Q354 1147 376 1167 Q395 1183 396 1209 Q396 1232 371 1243 L362 1257 L353 1240 Q314 1247 274 1245 Q223 1246 200 1227 Q192 1217 193 1203 Z','statictext')
+ ]}
+];
+const poly=(pts)=>{let p=new Path2D();pts.forEach(([x,y],i)=>i?p.lineTo(x,y):p.moveTo(x,y));p.closePath();return p};
+function masked(im,path,panel){let c=cv(W,panel.h),g=c.getContext('2d');g.translate(0,-panel.y);g.clip(poly(panel.inner));g.clip(P(path),'evenodd');g.drawImage(im,0,0,W,FULL);return c;}
+function crop(c){let g=c.getContext('2d'),a=g.getImageData(0,0,c.width,c.height).data,miX=c.width,miY=c.height,maX=0,maY=0;for(let y=0;y<c.height;y++)for(let x=0;x<c.width;x++){if(a[(y*c.width+x)*4+3]>3){miX=Math.min(miX,x);miY=Math.min(miY,y);maX=Math.max(maX,x);maY=Math.max(maY,y)}}miX=Math.max(0,miX-2);miY=Math.max(0,miY-2);maX=Math.min(c.width-1,maX+2);maY=Math.min(c.height-1,maY+2);let w=maX-miX+1,h=maY-miY+1,r=cv(w,h);r.getContext('2d').drawImage(c,miX,miY,w,h,0,0,w,h);return{c:r,x:miX,y:miY,w,h}}
+const encode=(c,q=.95)=>c.toDataURL('image/webp',q).split(',')[1];
+function cutOrig(orig,panel,layer){return crop(masked(orig,layer.path,panel));}
+async function gen(){
+ const [orig,clean]=await Promise.all([load('../assets/page.webp'),load('clean.png')]);const files={},meta=[];
+ for(const p of panels){
+  const {y,h}=p;
+  // Original clipped panel including printed frame, no adjacent panel.
+  const printed=cv(W,h),pg=printed.getContext('2d');pg.translate(0,-y);pg.clip(poly(p.outer));pg.drawImage(orig,0,0,W,FULL);files['p'+p.id+'-print.webp']=encode(printed);
+  const cleanScaled=cv(W,FULL),cg=cleanScaled.getContext('2d');cg.drawImage(clean,0,0,W,FULL);
+  const plate=cv(W,h),g=plate.getContext('2d');g.drawImage(orig,0,y,W,h,0,0,W,h);
+  // Exact original ink outside the cutout silhouettes; only hidden pixels use the clean plate.
+  const mask=cv(W,h),mg=mask.getContext('2d');mg.translate(0,-y);mg.clip(poly(p.inner));mg.fillStyle='white';mg.strokeStyle='white';mg.lineWidth=3.5;mg.lineJoin='round';
+  for(const s of p.layers){mg.fill(P(s.path),'evenodd');mg.stroke(P(s.path));}
+  const patch=cv(W,h),pp=patch.getContext('2d');pp.drawImage(cleanScaled,0,y,W,h,0,0,W,h);pp.globalCompositeOperation='destination-in';pp.drawImage(mask,0,0);g.drawImage(patch,0,0);
+  // Edge overscan from the untouched interior. It prevents neighbouring comic panels leaking.
+  const raw=g.getImageData(0,0,W,h),r=raw.data,out=g.createImageData(W,h),d=out.data;
+  const [a,b,c,e]=p.inner;
+  for(let py=0;py<h;py++)for(let x=0;x<W;x++){
+   const sx=Math.round(Math.max(a[0]+2,Math.min(b[0]-2,x))),f=(sx-a[0])/(b[0]-a[0]),top=(a[1]+(b[1]-a[1])*f)-y+2,bot=(e[1]+(c[1]-e[1])*f)-y-2;
+   let sy=py<top?Math.ceil(top+(top-py)):py>bot?Math.floor(bot-(py-bot)):py;sy=Math.round(Math.max(top,Math.min(bot,sy)));const si=(sy*W+sx)*4,di=(py*W+x)*4;d[di]=r[si];d[di+1]=r[si+1];d[di+2]=r[si+2];d[di+3]=255;
+  }g.putImageData(out,0,0);
+  files['p'+p.id+'-bg.webp']=encode(plate,.94);
+  const list=[{id:'p'+p.id+'-bg',x:0,y:0,w:W,h,z:0,anim:'bg'}];
+  // draw original parts individually. No generative alteration to the silhouettes.
+  for(const s of p.layers){let v=cutOrig(orig,p,s),id='p'+p.id+'-'+s.id;files[id+'.webp']=encode(v.c);list.push({id,x:v.x,y:v.y,w:v.w,h:v.h,z:s.z,anim:s.anim});}
+  const composite=cv(W,h),comp=composite.getContext('2d');comp.drawImage(printed,0,0);comp.save();comp.translate(0,-y);comp.clip(poly(p.inner));comp.translate(0,y);comp.drawImage(plate,0,0);for(const s of p.layers){let v=cutOrig(orig,p,s);comp.drawImage(v.c,v.x,v.y)}comp.restore();files['p'+p.id+'-composite.webp']=encode(composite);
+  const csspts=p.inner.map(([x,ay])=>[x/W*100,(ay-y)/h*100]);meta.push({id:p.id,y,h,clip:'polygon('+csspts.map(([x,yy])=>x.toFixed(3)+'% '+yy.toFixed(3)+'%').join(',')+')',layers:list});
+ }return{files,meta};
+}
+</script>
