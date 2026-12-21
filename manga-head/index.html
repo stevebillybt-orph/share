@@ -1,0 +1,63 @@
+<!doctype html><html lang="zh-HK"><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><title>RawLab • Manga Head</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f9edd4;color:#241b14;height:100vh;height:100dvh;display:flex;flex-direction:column;align-items:center;padding:max(20px,env(safe-area-inset-top)) 20px max(20px,env(safe-area-inset-bottom));font:14px system-ui}header,footer{width:min(100%,500px)}header,nav{display:flex;align-items:center;justify-content:space-between}header{border-bottom:2px solid;padding-bottom:12px;font:bold 20px Georgia}small{font:11px monospace;letter-spacing:1px}canvas{width:100%;flex:1;min-height:0;touch-action:none;cursor:grab}footer{text-align:center}nav{gap:7px;margin:15px 0}button{flex:1;background:transparent;color:inherit;border:1.5px solid #241b14;border-radius:28px;font:bold 15px system-ui;height:47px}button.on{background:#241b14;color:#fff3db}#reset{flex:0 0 47px;font-size:22px}video{position:fixed;top:0;width:1px;opacity:.001;pointer-events:none}b{color:#ae4027}body:after{content:'';position:fixed;inset:0;pointer-events:none;opacity:.13;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='a'%3E%3CfeTurbulence baseFrequency='.64' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Cpath filter='url(%23a)' opacity='.95' d='M0 0h160v160H0z'/%3E%3C/svg%3E");mix-blend-mode:multiply}
+</style>
+<header>RawLab<small>MANGA HEAD　/　01</small></header>
+<canvas id="art"></canvas><video muted playsinline autoplay id="cam"></video>
+<footer><b id="msg"></b><nav><button id="manual" class="on">Manual</button><button id="live">● Live</button><button id="reset" aria-label="回正">↺</button></nav><small>前置鏡頭只喺裝置內處理 · 不錄影</small></footer>
+<script>
+const g=art.getContext('2d'),ink='#211810',paper='#f9edd4',cl=(x,m=1)=>Math.max(-m,Math.min(m,x)),sin=Math.sin,cos=Math.cos
+let a=.58,p=-.06,r=0,j=0,e=0,f=0,u=.45,v=0,active=false,session=0,model,drag,base,last=0
+function resize(){let k=Math.min(2,devicePixelRatio);art.width=art.clientWidth*k;art.height=art.clientHeight*k;draw()}
+function path(d,w=3,c=null){let h=typeof d=='string'?new Path2D(d):d;if(c){g.fillStyle=c;g.fill(h)}if(w){g.lineWidth=w;g.stroke(h)}return h}
+function oval(x,y,w,h,l=3,c=paper){let t=new Path2D;t.ellipse(x,y,w,h,0,0,7);return path(t,l,c)}
+function hatch(h,x,y,W,H,s=5){g.save();g.clip(h);for(let i=-10;i<W+H;i+=s)path('M'+(x+i)+' '+y+'l-'+H+' '+H,1+sin(i)*.35);g.restore()}
+function draw(){
+let W=art.width,H=art.height,K=Math.min(W,H)/388
+g.setTransform(K,0,0,K,W/2,H/2);g.clearRect(-W/K,-H/K,2*W/K,2*H/K);g.rotate(r);g.strokeStyle=ink;g.lineCap=g.lineJoin='round'
+let S=sin(a),C=cos(a),P=sin(p),Q=cos(p),X=S*103,Y=P*C*103
+function pt(x,y,z){let d=z*C-x*S;return [x*C+z*S,y*Q+d*P]}
+for(let s of [-1,1]){
+let [x,y]=pt(102*s,24,-13);oval(x,y,36,40,5)}
+let face=path('M-111 -49 Q-112 -113 0 -112 Q110 -112 111 -43 L108 83 Q108 141 53 144 Q0 148 -54 144 Q-108 141 -108 82Z',5,paper)
+g.save();g.clip(face)
+let seed=42,R=()=> (seed=seed*16807%2147483647)/2147483647
+for(let i=0;i<370;i++){let x=R()*220-110,y=R()*70+76;if(y>125-R()*20||Math.abs(x-X)>80)path('M'+x+' '+y+'l.75 -1',1.4)}
+hatch(face,-113,135,230,15,4)
+for(let s of [-1,1]){for(let i=0;i<155;i++){let x=s*(110-R()*(24-S*s*51)),y=-89+R()*94;path('M'+x+' '+y+'l1 -2',1.3)}}
+g.restore()
+for(let s of [-1,1])if(s*S<.21){
+let [x,y]=pt(102*s,24,-13);g.save();g.translate(x,y);g.scale(-s,1);path('M23 -32 C-1 -55 -41 -34 -38 3 C-36 38 -3 54 24 29',5,paper);hatch(oval(-6,-4,14,18,0,null),-24,-22,40,41,4);g.restore()}
+g.save();g.translate(X,Y);g.rotate(-S*P);g.scale(C*.78+.22,Q)
+for(let s of [-1,1]){
+let x=s*22,b=s<0?e:f;g.save();g.translate(x,-7)
+for(let i=-18;i<19;i+=2.6)path('M'+i+' '+(-37+i*i*.009-b*4)+'l6 -9',2+R())
+if(b>.78)path('M-20 1 Q0 7 20 0',3)
+else{let h=oval(0,0,22,22,2.6);g.save();g.clip(h);oval(u*14,1+v*11,5,5,0,ink);let y=-5+b*25;path('M-25 '+y+'h50v-34h-50Z',2,paper);g.restore();path(h,2.5)}
+g.restore()}
+for(let i=0;i<50;i++){let x=R()*92-46,y=47+R()*13+x*x*.003;path('M'+x+' '+y+'l.6 -1',1.35)}
+g.save();g.translate(0,72);path('M-39 3 C-14 -1 12 8 35 -3 Q38 -5 36 -9 Q43 -1 38 8 L35 0 Q5 '+(4+j*68)+' -39 3',2.3,ink);path('M41 -19 Q57 -10 49 7',2.5);g.restore();g.restore()
+let [nx,ny]=pt(0,28,125);hatch(oval(nx,ny,29,28,3.6),nx-18,ny+15,38,14,5)
+let t=P*78;g.save();g.translate(0,-71);let cap=path('M-117 21 C-124 -116 99 -122 117 9 Q'+X+' '+(-35+t)+' -117 21Z',5,paper)
+hatch(cap,-92,-61,42,32,7);g.restore()
+g.save();g.translate(S*99,-84+P*82);g.rotate(-S*.46);g.scale(.88+.12*C,1+P*.95);let h=path("M-112 16 C-108 -32 109 -46 112 10 Q112 28 89 21 Q-2 -1 -92 22 Q-110 27 -112 16Z",4,paper);hatch(h,-125,-32,250,62,5);g.restore()
+}
+let hint='拖動轉頭 · 輕點眨眼 · 雙指旋轉側頭'
+msg.textContent=hint;window.onresize=resize;resize()
+let touches=new Map(),angle=()=>{let [l,h]=touches.values();return Math.atan2(h.y-l.y,h.x-l.x)}
+art.onpointerdown=t=>{if(active)return;art.setPointerCapture(t.pointerId);touches.set(t.pointerId,t);drag={x:t.x,y:t.y,a,p,r,theta:touches.size==2?angle():0,m:false}}
+art.onpointermove=t=>{if(!drag||active)return;touches.set(t.pointerId,t);let dx=t.x-drag.x,dy=t.y-drag.y;if(touches.size==2)r=cl(drag.r+angle()-drag.theta,.55);else{a=cl(drag.a+dx*.007,.785);p=cl(drag.p+dy*.004,.31);u=sin(a);v=p}drag.m ||= Math.hypot(dx,dy)>4||touches.size>1;draw()}
+art.onpointercancel=art.onpointerup=t=>{touches.delete(t.pointerId);if(drag&&!drag.m&&!active){e=f=1;draw();setTimeout(()=>{e=f=0;draw()},160)}drag=null}
+reset.onclick=()=>{base=null;a=p=r=u=v=e=f=j=0;draw()}
+function stop(note=hint){session++;active=false;cam.srcObject?.getTracks().forEach(t=>t.stop());cam.srcObject=null;manual.className='on';live.className='';msg.textContent=note;e=f=j=0;draw()}
+manual.onclick=()=>stop();window.onpagehide=()=>stop();document.onvisibilitychange=()=>{if(document.hidden)stop()}
+async function init(){let url='https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.22-rc.20250304',m=await import(url+'/vision_bundle.mjs');return m.FaceLandmarker.createFromOptions(await m.FilesetResolver.forVisionTasks(url+'/wasm'),{baseOptions:{modelAssetPath:'https://storage.googleapis.com/mediapipe-models/face_landmarker/face_landmarker/float16/1/face_landmarker.task'},runningMode:'VIDEO',outputFaceBlendshapes:true,outputFacialTransformationMatrixes:true})}
+live.onclick=async()=>{if(active)return;let n=++session;active=true;drag=null;touches.clear();live.className='on';manual.className='';base=null;msg.textContent='請允許使用前置鏡頭'
+try{let stream=await navigator.mediaDevices.getUserMedia({video:{facingMode:'user',width:640,height:480},audio:false});if(n!=session)return stream.getTracks().forEach(t=>t.stop());cam.srcObject=stream;await cam.play();msg.textContent='載入追蹤模型中…';model??=await init();let prev=-1
+function tick(now){if(n!=session)return
+try{if(now-last>42&&cam.readyState>=2&&prev!=cam.currentTime){prev=cam.currentTime;last=now;let d=model.detectForVideo(cam,now),m=d.facialTransformationMatrixes[0]?.data
+if(m){let B=Object.fromEntries(d.faceBlendshapes[0].categories.map(k=>[k.categoryName,k.score])),x=-Math.atan2(m[8],m[10]),y=-Math.asin(cl(m[9])),z=Math.atan2(m[1],m[0]);base??=[x,y,z];a+=(cl((x-base[0])*1.45,.785)-a)*.42;p+=(cl((y-base[1])*1.25,.31)-p)*.42;r+=(cl(z-base[2],.55)-r)*.42
+e=cl(B.eyeBlinkLeft*1.65);f=cl(B.eyeBlinkRight*1.65);j=cl(B.jawOpen*1.8);u=cl((B.eyeLookOutRight-B.eyeLookInRight)*3);v=cl((B.eyeLookDownLeft-B.eyeLookUpLeft)*2);draw();msg.textContent='追蹤中 · 正視鏡頭按 ↺ 校準'}else msg.textContent='請正視鏡頭，將面部放喺畫面中央'}
+requestAnimationFrame(tick)}catch(err){console.error(err);stop('追蹤中斷，請再按 Live')}}requestAnimationFrame(tick)
+}catch(err){console.error(err);if(n==session)stop(err.name=='NotAllowedError'?'請喺 Safari 允許相機，再按 Live':'鏡頭或模型載入失敗，請再按 Live')}}
+</script></html>
