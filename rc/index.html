@@ -69,7 +69,15 @@ body.lab{background:radial-gradient(ellipse at 50% 43%,#fffef9,#e1e0d7)}
 }
 @media(min-width:371px) and (max-width:690px){#bench .tools button{padding:10px 8px;font-size:11px}}@media(max-width:370px){#bench .tools button{padding:10px 6px;font-size:10px}}#bench #tones button{position:relative}#tones button:after{content:"";position:absolute;inset:-5px} body.film.lab{background:#f6f5ef!important} body.lc #mud{display:none}#bench #mud{display:inline-flex;align-items:center;gap:7px}#bench #mud:before{content:'';width:10px;height:10px;border-radius:50%;background:#9b6b42;box-shadow:inset 0 0 0 1px #0002}#bench #mud[aria-pressed=true]{background:#774225;color:white}#bench #mud[aria-pressed=true]:before{background:#ffdfaa}body.lc #bench #mud{display:none}</style>
 <header><div id=info><small>RAWLAB　/　RC SERIES　<em>01—02</em></small><h1>Defender 110</h1><span>Alpine Ascent　·　Graphite</span><div id=status role=status></div></div>
-<div id=switches><div id=tabs role=group aria-label="Workspace"><button aria-pressed=true>Scene</button><button aria-pressed=false>Lab</button></div><div id=cars role=group aria-label="Choose vehicle"><button aria-pressed=true>Defender 110</button><button aria-pressed=false>LC79 Pickup</button></div></div></header><section id=bench aria-label="Vehicle lab">
+<div id=switches><div id=tabs role=group aria-label="Workspace"><button aria-pressed=true>Scene</button><button aria-pressed=false>Lab</button></div><div id=cars role=group aria-label="Choose vehicle"><button aria-pressed=true>Defender 110</button><button aria-pressed=false>LC79 Pickup</button></div></div></header><style>
+#bench #apply{display:inline-flex;align-items:center;justify-content:center;gap:10px;background:#ae451e;color:white;padding:12px 22px;font-size:13px;margin:12px auto 0;min-width:174px}
+#bench #apply:active{background:#713216}
+#apply:before{content:"";background:var(--sample);width:15px;height:15px;border-radius:50%;box-shadow:0 0 0 1px #ffffffab}
+#apply:after{content:"→";font-size:16px;line-height:1}
+body.lab #paintFilm,#paintFilm[hidden]{display:none}
+@media(max-height:540px){#bench #apply{margin:0;min-width:0;padding:9px 13px;font-size:12px}}
+@media(max-height:720px) and (min-height:541px){#bench #hint{display:none}#bench #apply{margin-top:8px;padding:10px 18px}}
+</style><section id=bench aria-label="Vehicle lab">
 <div id=part hidden></div>
 <p id=hint>Drag to orbit　/　Tap a part to identify it</p>
 <div class=tools>
@@ -78,7 +86,7 @@ body.lab{background:radial-gradient(ellipse at 50% 43%,#fffef9,#e1e0d7)}
 </div>
 <div class="line onlyLC live"><label class=caption for=steer>STEER</label><input id=steer type=range min=-24 max=24 value=0><button id=angle title="Centre wheels">0°</button></div>
 <div class=line id=swatches><div id=tones></div><label id=custom>+<input id=mix type=color aria-label="Custom body colour"></label><button id=reset>Reset</button></div>
-</section>
+<button id=apply>Apply to Scene</button></section>
 
 <footer><p>Drag to orbit　/　Pinch to zoom</p><nav><button class=on>Trail</button><button>Side</button><button>Close</button><button>Rear</button><button>Pause</button><button>1×</button></nav></footer><div id=loader>Loading the trail…</div>
 <script>
@@ -93,15 +101,23 @@ by('#mud').onclick=()=>{
 const originals=['#666965','#c09d73'],tones=[['Graphite','#666965'],['Desert Sand','#c09d73'],['Ivory','#eee7d6'],['Olive','#596442'],['Atlantic','#37647b'],['Oxide Red','#a02d22'],['Saffron','#eb9a19']]
 const tabs=[...document.querySelectorAll('#tabs button')],isLab=()=>document.body.classList.contains('lab')
 const colors=originals.map((c,i)=>{try{let v=localStorage.getItem('rc-paint-'+i);return /^#[0-9a-f]{6}$/i.test(v)?v:c}catch{return c}})
+const applied=colors.slice()
+by('#apply').onclick=()=>{
+ if(current<0||!isLab())return
+ applied[current]=colors[current]
+ try{localStorage.setItem('rc-paint-'+current,applied[current])}catch{}
+ tabChange(0)
+}
 function updatePaint(hex){
  if(current<0)return
- colors[current]=hex
- try{localStorage.setItem('rc-paint-'+current,hex)}catch{}
+ if(isLab())colors[current]=hex
+ else hex=applied[current]
+ by('#apply').style.setProperty('--sample',hex)
  by('#mix').value=hex;window.paintRC?.(current,hex)
  let title=tones.find(([t,v])=>v===hex)?.[0]||hex.toUpperCase()
  by('#info span').textContent=(isLab()?'Body paint':'Alpine Ascent')+'　·　'+(document.body.classList.contains('film')&&!isLab()?'Film':title)
  document.querySelectorAll('#tones button').forEach((b,i)=>b.setAttribute('aria-pressed',tones[i][1]===hex))
- pickers.forEach((b,i)=>b.style.setProperty('--chip',colors[i]))
+ pickers.forEach((b,i)=>b.style.setProperty('--chip',(isLab()?colors:applied)[i]))
 }
 tones.forEach(([name,hex])=>{let b=document.createElement('button');b.title=name;b.setAttribute('aria-label',name);b.style.setProperty('--tone',hex);b.onclick=()=>updatePaint(hex);by('#tones').append(b)})
 by('#mix').oninput=e=>updatePaint(e.target.value)
@@ -143,13 +159,64 @@ function film(){
  v.muted=true;v.playsInline=true;v.loop=true;v.autoplay=true
  v.style.cssText='position:fixed;inset:0;margin:auto;width:min(100vw,77vh);height:67vh;object-fit:contain'
  document.body.prepend(v)
+  const screen=document.createElement('canvas'),maps=[],rgb=h=>[1,3,5].map(n=>parseInt(h.slice(n,n+2),16))
+ screen.id='paintFilm';screen.width=720;screen.height=608;screen.style.cssText=v.style.cssText;screen.hidden=true
+ v.after(screen)
+ const ctx=screen.getContext('2d',{willReadFrequently:true})
+ let serial=0,previousFrame=-1
+ async function paintFilm(time=v.currentTime){
+  const car=current,hex=applied[car],k=++serial
+  if(isLab()||car<0||hex===originals[car]||v.readyState<2){screen.hidden=true;return}
+  let atlas=maps[car]
+  if(!atlas){
+   let image=new Image();image.src='./body'+car+'.png'
+   atlas=maps[car]=image.decode().then(()=>{
+    let tmp=document.createElement('canvas');tmp.width=320;tmp.height=240
+    let m=tmp.getContext('2d',{willReadFrequently:true})
+    return Array.from({length:120},(_,i)=>{
+     m.drawImage(image,i%10*320,Math.floor(i/10)*240,320,240,0,0,320,240)
+     let data=m.getImageData(0,0,320,240).data
+     let pixels=[]
+     for(let n=0;n<data.length;n+=4)if(data[n]>10)pixels.push(n+data[n]/512)
+     return new Float32Array(pixels)
+    })
+   })
+  }
+  try{
+   let list=await atlas
+   if(k!==serial||isLab()||v.readyState<2)return
+   let frame=Math.min(119,Math.floor(time*12+.001))
+   ctx.drawImage(v,0,0,720,608)
+   let buffer=ctx.getImageData(200,110,320,240),p=buffer.data
+   let [R,G,B]=rgb(hex),[a,b,c]=rgb(originals[car])
+   let src=.299*a+.587*b+.114*c
+   for(let val of list[frame]){
+    let j=Math.floor(val),blend=(val-j)*2
+    let y=.299*p[j]+.587*p[j+1]+.114*p[j+2],l=Math.min(1.25,y/src),light=Math.max(0,y-l*src)
+    p[j]+=(R*l+light-p[j])*blend
+    p[j+1]+=(G*l+light-p[j+1])*blend
+    p[j+2]+=(B*l+light-p[j+2])*blend
+   }
+   ctx.putImageData(buffer,200,110);screen.hidden=false
+  }catch{screen.hidden=true}
+ }
+ function frameLoop(t,info){
+  let time=info?info.mediaTime:v.currentTime,n=Math.floor(time*12+.001)
+  if(n!==previousFrame){previousFrame=n;paintFilm(time)}
+  if(v.requestVideoFrameCallback)v.requestVideoFrameCallback(frameLoop)
+  else requestAnimationFrame(frameLoop)
+ }
+ frameLoop()
+ v.addEventListener('loadeddata',()=>paintFilm())
+ v.addEventListener('seeked',()=>paintFilm())
+
  const sync=()=>{controls[4].textContent=v.paused?'Drive':'Pause'}
  v.onplay=v.onpause=sync
  controls[4].onclick=()=>{paused=!v.paused;if(!paused&&!isLab())v.play().catch(sync);else v.pause()}
  controls[5].onclick=()=>{rate=rate===1?2:rate===2?.5:1;v.playbackRate=rate;controls[5].textContent=rate===1?'1×':rate===2?'2×':'½×'}
  window.choose=i=>{
  if(i===current&&!v.error)return
- const at=v.currentTime||0;selectedCar(i);carStatus('Loading…')
+ const at=v.currentTime||0;screen.hidden=true;serial++;selectedCar(i);carStatus('Loading…')
  v.autoplay=!paused&&!isLab();v.poster=i?'./lc.jpg':'./defender.jpg'
  v.onloadedmetadata=()=>{v.currentTime=at%v.duration;v.playbackRate=rate;carStatus('');if(!paused&&!isLab())v.play().catch(sync);else v.pause();sync()}
  v.onerror=()=>carStatus('Film unavailable · tap the car to retry')
@@ -192,7 +259,7 @@ function film(){
  states.forEach((b,i)=>b.onclick=()=>{index=i;draw()})
  window.setMud=draw;window.paintRC=n=>{if(n!==previous){previous=n;index=0}draw()}
  window.toggleLab=yes=>{
-  still.hidden=!yes
+  still.hidden=!yes;paintFilm()
   if(yes){wasPlaying=!v.paused||!paused;v.pause();index=0;draw()}
   else if(wasPlaying)v.play().catch(sync)
  }
