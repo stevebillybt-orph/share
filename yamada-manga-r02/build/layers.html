@@ -1,0 +1,55 @@
+<!doctype html><meta charset="utf-8"><script>
+const W=1024,H=475;
+const load=src=>new Promise((res,rej)=>{let i=new Image();i.onload=()=>res(i);i.onerror=rej;i.src=src;});
+const cv=(w=W,h=H)=>Object.assign(document.createElement('canvas'),{width:w,height:h});
+const path=s=>new Path2D(s);
+// Coordinates traced against the source artwork, not re-generated outlines.
+const CHAR='M 166 443 C 180 405 211 371 260 347 L 277 337 C 253 341 242 332 240 312 C 225 323 202 321 190 310 C 177 299 181 275 191 264 C 170 255 166 226 176 204 C 178 194 182 183 183 176 C 175 148 200 128 224 119 C 260 105 303 111 318 111 C 334 109 341 114 344 133 C 365 143 381 171 386 199 L 391 228 C 411 224 421 242 414 262 C 410 274 400 280 394 280 L 388 303 L 396 308 C 426 264 462 216 504 184 L 514 180 C 519 158 530 137 545 124 C 562 112 584 114 598 124 C 614 135 622 154 621 168 C 620 178 611 181 605 180 C 597 176 597 172 592 174 C 585 184 566 204 546 202 C 539 201 534 199 531 200 L 535 206 C 531 219 515 230 504 245 C 465 293 421 345 393 370 L 392 414 L 166 443 Z M 213 436 C 222 414 238 393 258 381 L 246 428 Z';
+const CLOTH='M 590 175 L 598 173 C 605 177 611 187 619 197 C 632 214 648 227 669 235 L 679 239 L 675 249 C 671 260 663 276 658 286 C 655 297 653 309 649 319 C 644 329 638 340 630 352 C 622 339 613 329 602 324 C 595 320 590 317 584 318 C 574 314 568 306 563 302 C 555 298 545 298 541 292 C 545 278 552 266 559 252 C 568 231 581 200 590 175 Z';
+// Area occupied by existing plume ink; separate from chimneys and hanging laundry.
+const SMOKE='M 796 292 L 798 282 L 804 275 L 817 268 L 827 258 L 841 253 L 847 247 L 859 246 L 871 242 L 880 244 L 892 250 L 902 246 L 909 246 L 923 241 L 934 238 L 945 235 L 954 239 L 966 235 L 977 239 L 988 233 L 1007 235 L 1016 238 L 1016 255 L 1005 260 L 992 261 L 976 266 L 969 261 L 950 269 L 935 269 L 920 273 L 903 272 L 893 278 L 877 280 L 864 290 L 853 295 L 848 287 L 853 280 L 863 271 L 877 267 L 880 260 L 865 263 L 853 267 L 842 274 L 829 276 L 819 283 L 806 293 Z';
+const panel='M 8 143 L 1014 79 L 1014 345 L 8 467 Z';
+const fullTop='M 0 0 H 1024 V 348 L 0 474 Z';
+const panelInner='M 14 148 L 1008 85 L 1008 338 L 14 459 Z';
+const paper='#f2e6ca';
+const rectify=(img)=>{let c=cv(),x=c.getContext('2d');x.drawImage(img,0,0,1024,1536);return c;};
+const clipped=(src,p,bounds,evenodd=false)=>{let [x,y,w,h]=bounds,c=cv(w,h),g=c.getContext('2d');g.translate(-x,-y);g.clip(path(p),evenodd?'evenodd':'nonzero');g.drawImage(src,0,0);return c;};
+function maskCanvas(p,r=0,evenodd=false){let c=cv(),g=c.getContext('2d');g.fillStyle='#fff';g.fill(path(p),evenodd?'evenodd':'nonzero');if(r){g.strokeStyle='#fff';g.lineWidth=r*2;g.lineJoin='round';g.stroke(path(p));}return c;}
+// A soft expansion in the clean plate prevents dark ghosts at cutout boundaries.
+function replace(src,plate,p,r=3,evenodd=false){let m=maskCanvas(p,r,evenodd),c=cv(),g=c.getContext('2d');g.drawImage(plate,0,0);g.globalCompositeOperation='destination-in';g.filter='blur(0.9px)';g.drawImage(m,0,0);g.filter='none';src.getContext('2d').drawImage(c,0,0);}
+function crop(src,b){let c=cv(b[2],b[3]);c.getContext('2d').drawImage(src,-b[0],-b[1]);return c;}
+function pageTop(src){let c=cv(),g=c.getContext('2d');g.fillStyle=paper;g.fillRect(0,0,W,H); // use an original paper texture in the area below panel, rather than inventing new artwork
+g.save();g.clip(path(fullTop));g.drawImage(src,0,0);g.restore();
+// Fill remaining bottom-right area with original margins tiled from paper at page top.
+return c;}
+function frameLayer(src){let c=cv(),g=c.getContext('2d');g.drawImage(pageTop(src),0,0);g.globalCompositeOperation='destination-out';g.fill(path(panelInner));return c;}
+async function generate(){
+ const [o,p]=await Promise.all([load('original.webp'),load('clean.png')]);
+ const orig=rectify(o),clean=rectify(p),base=cv();base.getContext('2d').drawImage(orig,0,0);
+ // Remove the original object under the independently animated assets, only within the hand-traced masks.
+ replace(base,clean,CHAR,2,true);replace(base,clean,CLOTH,3);replace(base,clean,SMOKE,5);
+ // Background only inside first panel; surrounding printed title and frame are their own overlay.
+ // Use the AI-cleaned panel, not a patchwork of partly erased pixels.
+ const bg=cv(),bgc=bg.getContext('2d');bgc.clip(path(panel)); bgc.drawImage(clean,0,0);
+ const frame=frameLayer(clean);
+ // Preserve the exact printed original masthead.
+ frame.getContext('2d').globalCompositeOperation='source-over';frame.getContext('2d').drawImage(orig,0,0,1024,102,0,0,1024,102);
+ 
+ const cb=[155,105,478,343], hb=[536,168,150,190], sb=[790,228,219,72];
+ const char=clipped(orig,CHAR,cb,true);
+ const cloth=crop(orig,hb),clothMask=crop(maskCanvas(CLOTH,1.8),hb);
+ cloth.getContext('2d').globalCompositeOperation='destination-in';cloth.getContext('2d').drawImage(clothMask,0,0);
+ const smoke=clipped(orig,SMOKE,sb);
+ // Smoke pixels are true transparent ink, not an opaque copy of the sky.
+ const sg=smoke.getContext('2d'),sd=sg.getImageData(0,0,smoke.width,smoke.height),a=sd.data;
+ for(let i=0;i<a.length;i+=4){let L=.2126*a[i]+.7152*a[i+1]+.0722*a[i+2];const al=Math.max(0,Math.min(1,(220-L)/172));a[i+3]=Math.round(a[i+3]*al);a[i]=41;a[i+1]=34;a[i+2]=28;}
+ sg.putImageData(sd,0,0);
+ const gestureBounds=[497,232,47,67],gesture=clipped(orig,'M 505 281 Q 504 264 521 239 L 523 242 Q 509 265 509 291 Z M 518 285 Q 525 257 535 248 L 538 249 Q 527 270 525 294 Z',gestureBounds);
+ const gg=gesture.getContext('2d'),gd=gg.getImageData(0,0,gesture.width,gesture.height);
+ for(let i=0;i<gd.data.length;i+=4){let L=.2126*gd.data[i]+.7152*gd.data[i+1]+.0722*gd.data[i+2];gd.data[i+3]=Math.round(gd.data[i+3]*Math.max(0,Math.min(1,(218-L)/174)));gd.data[i]=41;gd.data[i+1]=34;gd.data[i+2]=28;}gg.putImageData(gd,0,0);
+ const reference=pageTop(orig),comp=cv(),g=comp.getContext('2d');g.fillStyle=paper;g.fillRect(0,0,W,H);g.drawImage(bg,0,0);g.drawImage(frame,0,0);g.drawImage(smoke,sb[0],sb[1]);g.drawImage(gesture,gestureBounds[0],gestureBounds[1]);g.drawImage(cloth,hb[0],hb[1]);g.drawImage(char,cb[0],cb[1]);
+ const items={'background.webp':bg,'yamada.webp':char,'handkerchief.webp':cloth,'smoke.webp':smoke,'gesture.webp':gesture,'frame.webp':frame,'reference.webp':reference,'composite.webp':comp};
+ const result={};for(const [name,c] of Object.entries(items))result[name]=c.toDataURL('image/webp',.95).split(',')[1];
+ return result;
+}
+</script>
