@@ -74,6 +74,8 @@ body.lab{background:radial-gradient(ellipse at 50% 43%,#fffef9,#e1e0d7)}
 #bench #apply:active{background:#713216}
 #apply:before{content:"";background:var(--sample);width:15px;height:15px;border-radius:50%;box-shadow:0 0 0 1px #ffffffab}
 #apply:after{content:"→";font-size:16px;line-height:1}
+#bench #apply.muddy:before{background:radial-gradient(ellipse 90% 45% at 25% 98%,#7d4824 95%,transparent),radial-gradient(circle at 72% 56%,#a87142 15%,transparent 16%),var(--sample)}
+#info.muddy span:after{content:'　·　Mud'}
 body.lab #paintFilm,#paintFilm[hidden]{display:none}
 @media(max-height:540px){#bench #apply{margin:0;min-width:0;padding:9px 13px;font-size:12px}}
 @media(max-height:720px) and (min-height:541px){#bench #hint{display:none}#bench #apply{margin-top:8px;padding:10px 18px}}
@@ -92,11 +94,20 @@ body.lab #paintFilm,#paintFilm[hidden]{display:none}
 <script>
 const by=q=>document.querySelector(q),pickers=[...document.querySelectorAll('#cars button')],controls=[...document.querySelectorAll('footer button')]
 let initial=new URLSearchParams(location.search).get('car')==='lc79'?1:0,current=-1
-window.muddy=false
+window.appliedMud=false
+try{window.appliedMud=localStorage.getItem('rc-defender-mud')==='1'}catch{}
+window.muddy=window.appliedMud
+by('#mud').setAttribute('aria-pressed',String(window.muddy))
+function mudLabel(){
+ const on=current===0&&(isLab()?window.muddy:window.appliedMud)
+ by('#apply').classList.toggle('muddy',on)
+ by('#info').classList.toggle('muddy',on)
+}
+
 by('#mud').onclick=()=>{
  window.muddy=!window.muddy
  by('#mud').setAttribute('aria-pressed',window.muddy)
- window.setMud?.(window.muddy)
+ window.setMud?.(window.muddy);mudLabel()
 }
 const originals=['#666965','#c09d73'],tones=[['Graphite','#666965'],['Desert Sand','#c09d73'],['Ivory','#eee7d6'],['Olive','#596442'],['Atlantic','#37647b'],['Oxide Red','#a02d22'],['Saffron','#eb9a19']]
 const tabs=[...document.querySelectorAll('#tabs button')],isLab=()=>document.body.classList.contains('lab')
@@ -104,6 +115,11 @@ const colors=originals.map((c,i)=>{try{let v=localStorage.getItem('rc-paint-'+i)
 const applied=colors.slice()
 by('#apply').onclick=()=>{
  if(current<0||!isLab())return
+ if(current===0){
+   window.appliedMud=window.muddy
+   try{localStorage.setItem('rc-defender-mud',window.appliedMud?'1':'0')}catch{}
+   window.setSceneMud?.(window.appliedMud)
+ }
  applied[current]=colors[current]
  try{localStorage.setItem('rc-paint-'+current,applied[current])}catch{}
  tabChange(0)
@@ -113,7 +129,7 @@ function updatePaint(hex){
  if(isLab())colors[current]=hex
  else hex=applied[current]
  by('#apply').style.setProperty('--sample',hex)
- by('#mix').value=hex;window.paintRC?.(current,hex)
+ mudLabel();by('#mix').value=hex;window.paintRC?.(current,hex)
  let title=tones.find(([t,v])=>v===hex)?.[0]||hex.toUpperCase()
  by('#info span').textContent=(isLab()?'Body paint':'Alpine Ascent')+'　·　'+(document.body.classList.contains('film')&&!isLab()?'Film':title)
  document.querySelectorAll('#tones button').forEach((b,i)=>b.setAttribute('aria-pressed',tones[i][1]===hex))
@@ -192,6 +208,7 @@ function film(){
    let src=.299*a+.587*b+.114*c
    for(let val of list[frame]){
     let j=Math.floor(val),blend=(val-j)*2
+    if(!car&&window.appliedMud)blend*=Math.max(0,Math.min(1,(p[j+2]-p[j]+30)/22))
     let y=.299*p[j]+.587*p[j+1]+.114*p[j+2],l=Math.min(1.25,y/src),light=Math.max(0,y-l*src)
     p[j]+=(R*l+light-p[j])*blend
     p[j+1]+=(G*l+light-p[j+1])*blend
@@ -216,11 +233,15 @@ function film(){
  controls[5].onclick=()=>{rate=rate===1?2:rate===2?.5:1;v.playbackRate=rate;controls[5].textContent=rate===1?'1×':rate===2?'2×':'½×'}
  window.choose=i=>{
  if(i===current&&!v.error)return
- const at=v.currentTime||0;screen.hidden=true;serial++;selectedCar(i);carStatus('Loading…')
- v.autoplay=!paused&&!isLab();v.poster=i?'./lc.jpg':'./defender.jpg'
+ selectedCar(i);loadFilm(i)
+ }
+ function loadFilm(i){
+ const at=v.currentTime||0;screen.hidden=true;serial++;previousFrame=-1;carStatus('Loading…')
+ const name=i?'lc':window.appliedMud?'dirty':'defender' 
+ v.autoplay=!paused&&!isLab();v.poster='./'+name+'.jpg'
  v.onloadedmetadata=()=>{v.currentTime=at%v.duration;v.playbackRate=rate;carStatus('');if(!paused&&!isLab())v.play().catch(sync);else v.pause();sync()}
  v.onerror=()=>carStatus('Film unavailable · tap the car to retry')
- v.src=i?'./lc.mp4':'./defender.mp4'
+ v.src='./'+name+'.mp4'
  }
  const still=document.createElement('canvas');still.id='still';still.width=970;still.height=850;still.hidden=true;document.body.prepend(still)
  const pen=still.getContext('2d',{willReadFrequently:true}),cache={},states=[...document.querySelectorAll('[data-part]')]
@@ -257,6 +278,9 @@ function film(){
   }catch(e){carStatus('Preview unavailable. Reload to retry.');images=null}
  }
  states.forEach((b,i)=>b.onclick=()=>{index=i;draw()})
+ window.setSceneMud=on=>{
+  if(current===0&&v.getAttribute('src')!==(on?'./dirty.mp4':'./defender.mp4'))loadFilm(0)
+ }
  window.setMud=draw;window.paintRC=n=>{if(n!==previous){previous=n;index=0}draw()}
  window.toggleLab=yes=>{
   still.hidden=!yes;paintFilm()
@@ -267,7 +291,7 @@ function film(){
  current=-1;connect()
 }
 if(document.createElement('canvas').getContext('webgl2')){
- let script=document.createElement('script');script.src='./mudlab.js'
+ let script=document.createElement('script');script.src='./trailmud.js'
  script.onload=()=>{if(!window.ready3D)film();else{by('canvas').addEventListener('webglcontextlost',()=>{initial=current;film()},{once:true});connect()}}
  script.onerror=film;document.body.append(script)
 }else film()
