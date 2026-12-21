@@ -38,9 +38,17 @@ g.restore()}
 for(let i=0;i<50;i++){let x=R()*92-46,y=47+R()*13+x*x*.003;path('M'+x+' '+y+'l.6 -1',1.35)}
 g.save();g.translate(0,72);path('M-39 3 C-14 -1 12 8 35 -3 Q38 -5 36 -9 Q43 -1 38 8 L35 0 Q5 '+(4+j*68)+' -39 3',2.3,ink);path('M41 -19 Q57 -10 49 7',2.5);g.restore();g.restore()
 let [nx,ny]=pt(0,28,125);hatch(oval(nx,ny,29,28,3.6),nx-18,ny+15,38,14,5)
-let t=P*78;g.save();g.translate(0,-71);let cap=path('M-117 21 C-124 -116 99 -122 117 9 Q'+X+' '+(-35+t)+' -117 21Z',5,paper)
-hatch(cap,-92,-61,42,32,7);g.restore()
-g.save();g.translate(S*99,-84+P*82);g.rotate(-S*.46);g.scale(.88+.12*C,1+P*.95);let h=path("M-112 16 C-108 -32 109 -46 112 10 Q112 28 89 21 Q-2 -1 -92 22 Q-110 27 -112 16Z",4,paper);hatch(h,-125,-32,250,62,5);g.restore()
+g.save()
+g.scale(a<0?-1:1,1)
+let turn=Math.abs(S),lift=P*64
+let ax=-115+turn*97,ay=-54+lift*.65,bx=115,by=-54-turn*36+lift*.65+Math.min(0,P)*turn*78
+let seam='M'+ax+' '+ay+' Q'+(turn*65)+' '+(-111+lift*1.3+turn*15)+' '+bx+' '+by
+let cap=path(seam+' C118 -188 -120 -192 -117 '+(-54+lift*.65)+' L'+ax+' '+ay+'Z',5,paper)
+hatch(cap,-92,-120,36,28,7)
+let tip=115+turn*79,ty=by+P*28-Math.min(0,P)*turn*78,mid=(ax+tip)/2
+let brim=path("M"+ax+" "+ay+" C"+(ax+25)+" "+(ay-34)+" "+(tip-14)+" "+(ty-62+turn*35)+" "+tip+" "+(ty-6)+" Q"+(tip+3)+" "+(ty+5)+" "+(tip-10)+" "+(ty+4)+" Q"+mid+" "+(-88+lift*1.2+P*32)+" "+(ax+8)+" "+(ay+5)+" Q"+ax+" "+(ay+5)+" "+ax+" "+ay+"Z",4,paper)
+hatch(brim,-122,-153,310,142,5)
+g.restore()
 }
 let hint='拖動轉頭 · 輕點眨眼 · 雙指旋轉側頭'
 msg.textContent=hint;window.onresize=resize;resize()
