@@ -69,6 +69,49 @@ void main(){
 }
 `;
 function resize(){const r=stage.getBoundingClientRect();vw=r.width;vh=r.height;if(renderer){renderer.setSize(vw,vh,false);material.uniforms.frame.value.set(vw,vh);}}
+// Canvas 2D renderer keeps the original texture animated when WebGL2 is unavailable.
+let cpuCanvas,cpuCtx,cpuArt,cpuArtCtx,cpuPixels,cpuKey='';
+function initCPU(){
+ if(renderer?.domElement)renderer.domElement.remove();renderer=null;
+ cpuCanvas=document.createElement('canvas');cpuCanvas.setAttribute('aria-label','Animated manga (Canvas 2D fallback)');stage.prepend(cpuCanvas);
+ cpuCtx=cpuCanvas.getContext('2d');cpuArt=document.createElement('canvas');cpuArt.width=1024;cpuArt.height=1536;cpuArtCtx=cpuArt.getContext('2d',{willReadFrequently:true});
+ const loaded=()=>{cpuArtCtx.drawImage(img,0,0);cpuPixels=cpuArtCtx.getImageData(0,0,1024,1536).data;img.classList.add('hidden');$('status').textContent='20 SEC · CANVAS 2D';resize();};
+ if(img.complete&&img.naturalWidth)loaded();else img.addEventListener('load',loaded,{once:true});
+}
+const ramp=(a,b,x)=>smooth((x-a)/(b-a)),ell=(x,y,cx,cy,rx,ry)=>1-ramp(.62,1,Math.hypot((x-cx)/rx,(y-cy)/ry));
+const mask=(x,y,cx,cy,rx,ry,fx,fy)=>(1-ramp(rx-fx,rx,Math.abs(x-cx)))*(1-ramp(ry-fy,ry,Math.abs(y-cy)));
+const bell=(x,c,w)=>Math.exp(-Math.pow((x-c)/w,2));
+function cpuRender(v){
+ if(!cpuPixels||!cpuCtx)return;
+ const factor=Math.min(devicePixelRatio||1,1.5),w=Math.max(1,Math.round(vw*factor)),h=Math.max(1,Math.round(vh*factor));
+ if(cpuCanvas.width!==w||cpuCanvas.height!==h){cpuCanvas.width=w;cpuCanvas.height=h;}
+ const tt=Math.floor(v.lc*12)/12, s=page?0:strength, key=[v.c,tt,s,page].join(':');
+ if(key!==cpuKey){cpuKey=key;cpuArtCtx.drawImage(img,0,0);
+ if(s>0){
+  const apply=(x0,y0,x1,y1,warp)=>{
+   const W=x1-x0,H=y1-y0,patch=cpuArtCtx.createImageData(W,H),out=patch.data;
+   for(let yy=0;yy<H;yy++)for(let xx=0;xx<W;xx++){
+    const x=x0+xx,y=y0+yy,[dx,dy]=warp(x,y),sx=clamp(Math.round(x+dx*s),0,1023),sy=clamp(Math.round(y+dy*s),0,1535),k=(sy*1024+sx)*4,i=(yy*W+xx)*4;
+    out[i]=cpuPixels[k];out[i+1]=cpuPixels[k+1];out[i+2]=cpuPixels[k+2];out[i+3]=255;
+   }cpuArtCtx.putImageData(patch,x0,y0);
+  };
+  if(v.c===0){
+   apply(513,159,710,342,(x,y)=>{let a=ell(x,y,612,250,95,91)*ramp(176,319,y);return[-a*(Math.sin(tt*3.3+(y-182)*.026)*16+Math.sin(tt*1.7)*5),-a*Math.sin(tt*3.1+(x-560)*.035)*4]});
+   apply(793,228,1024,306,(x,y)=>{let a=ell(x,y,910,267,117,38);return[-a*Math.sin(tt*1.9+x*.038)*9,-a*Math.sin(tt*2.2+x*.031)*5]});
+   apply(301,182,364,223,(x,y)=>[0,bell(v.lc,2.7,.13)*(y-202)*1.9*ell(x,y,332,202,31,20)]);
+  }else if(v.c===1){
+   apply(420,566,1004,701,(x,y)=>{let a=mask(x,y,716,629,286,62,45,17)*(1-ramp(40,82,Math.abs(y-(705-.27*(x-430))))),b=ell(x,y,533,638,112,62),k=Math.sin(tt*2.9),j=Math.sin(tt*2.4);return[a*k*13+b*j*13,-a*k*3-b*j*2.8]});
+   apply(399,546,460,591,(x,y)=>[0,bell(v.lc,2.8,.13)*(y-569)*1.8*ell(x,y,429,568,30,22)]);
+  }else if(v.c===2){let rise=Math.sin(clamp(tt/.86,0,1)*Math.PI)*17, impact=bell(tt,1.02,.13)*9;apply(446,810,832,1043,(x,y)=>{let a=ell(x,y,639,926,192,116);return[a*rise*.16,a*(rise-impact)]});}
+  else{
+   apply(505,1151,589,1256,(x,y)=>{let a=ell(x,y,563,1176,24,25),b=ell(x,y,539,1222,34,33);return[-(a*Math.sin(tt*1.9)*4+b*Math.sin(tt*1.6)*3),a*Math.sin(tt*2.5)*8+b*Math.sin(tt*2.5+1)*11]});
+   apply(620,1236,697,1305,(x,y)=>[0,Math.max(bell(v.lc,2,.13),bell(v.lc,4.8,.13))*(y-1270)*2.6*ell(x,y,658,1270,38,34)]);
+  }
+ }}
+ let cx=v.cx,cy=v.cy,sc=v.sc;if(page){cx=512;cy=768;sc=Math.min(vw/1024,vh/1536);}
+ cpuCtx.setTransform(factor,0,0,factor,0,0);cpuCtx.fillStyle='#211e1a';cpuCtx.fillRect(0,0,vw,vh);cpuCtx.imageSmoothingEnabled=true;cpuCtx.drawImage(cpuArt,vw/2-cx*sc,vh/2-cy*sc,1024*sc,1536*sc);
+}
+
 function init(){try{
  renderer=new THREE.WebGLRenderer({antialias:false,alpha:false,powerPreference:'low-power'});renderer.setPixelRatio(Math.min(devicePixelRatio,1.75));renderer.outputColorSpace=THREE.SRGBColorSpace;renderer.domElement.setAttribute('aria-label','Animated original manga');stage.prepend(renderer.domElement);
  scene=new THREE.Scene();camera=new THREE.OrthographicCamera(-1,1,1,-1,0,2);camera.position.z=1;
@@ -77,8 +120,8 @@ function init(){try{
  scene.add(new THREE.Mesh(new THREE.PlaneGeometry(2,2),material));
  const loaded=()=>{tex.image=img;tex.needsUpdate=true;imgReady=true;img.classList.add('hidden');resize();};
  if(img.complete&&img.naturalWidth)loaded();else img.addEventListener('load',loaded,{once:true});
- renderer.domElement.addEventListener('webglcontextlost',e=>{e.preventDefault();img.classList.remove('hidden');$('status').textContent='ORIGINAL PAGE · GRAPHICS PAUSED';playing=false;});
- }catch(e){console.warn(e);renderer=null;$('status').textContent='2D PREVIEW';}
+ renderer.domElement.addEventListener('webglcontextlost',e=>{e.preventDefault();initCPU();});
+ }catch(e){console.warn(e);renderer=null;initCPU();}
  resize();if(window.ResizeObserver)new ResizeObserver(resize).observe(stage);else addEventListener('resize',resize);
 }
 function viewAt(t){
@@ -98,7 +141,7 @@ function render(){
  const v=viewAt(t);if(renderer&&imgReady){
  let {cx,cy,sc}=v;if(page){cx=512;cy=768;sc=Math.min(vw/1024,vh/1536);}
  material.uniforms.center.value.set(cx,cy);material.uniforms.scale.value=sc;material.uniforms.clock.value=t;material.uniforms.localTime.value=v.lc;material.uniforms.shot.value=v.c;material.uniforms.power.value=strength;material.uniforms.fullPage.value=page?1:0;renderer.render(scene,camera);
- }else if(!page){img.style.objectFit='cover';img.style.objectPosition='50% '+[15,38,64,96][v.c]+'%';}else{img.style.objectFit='contain';img.style.objectPosition='center';}
+ }else if(cpuCtx){cpuRender(v);}else if(!page){img.style.objectFit='cover';img.style.objectPosition='50% '+[15,38,64,96][v.c]+'%';}else{img.style.objectFit='contain';img.style.objectPosition='center';}
  if(v.c!==lastChap){chapterEls.forEach((el,i)=>{el.classList.toggle('active',i===v.c);el.setAttribute('aria-current',i===v.c?'true':'false')});$('filmLabel').textContent=labels[v.c];lastChap=v.c;}
  $('seek').value=t;$('time').textContent='00:'+String(Math.floor(t)).padStart(2,'0')+' / 00:20';
  $('play').textContent=playing?'Ⅱ':'▶︎';$('play').setAttribute('aria-label',playing?'Pause':'Play');
