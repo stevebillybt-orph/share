@@ -1,0 +1,38 @@
+<!doctype html><meta charset="utf-8"><script>
+const W=1024,H=475;
+const load=src=>new Promise((r,j)=>{let i=new Image();i.onload=()=>r(i);i.onerror=j;i.src=src;});
+const cv=(w=W,h=H)=>Object.assign(document.createElement('canvas'),{width:w,height:h});
+const P=s=>new Path2D(s);
+// Deliberately avoid including original panel border in moving scene layers.
+const inner='M 14 148 L 1008 85 L 1008 338 L 14 459 Z';
+// Window, balcony wall and low parapet. Roof eave & wall beyond rope support included.
+const wall='M 7 140 L 456 113 L 499 134 L 502 143 L 483 151 L 481 147 L 479 157 L 472 158 L 472 165 L 446 170 L 421 181 L 350 189 L 350 384 L 387 384 L 387 425 L 7 469 Z';
+const cloth='M 887 84 L 1020 73 L 1020 207 L 1008 210 C 998 213 985 224 977 226 C 966 233 960 230 956 220 C 948 219 943 229 932 231 C 922 229 914 234 903 234 C 890 234 888 229 886 214 L 872 210 Q 865 208 868 198 L 877 158 Z';
+const peg1='M 441 157 L 463 154 L 463 210 L 440 210 Z';
+const peg2='M 663 117 L 686 113 L 688 174 L 663 178 Z';
+function fillMask(c){
+ let g=c.getContext('2d');g.fillStyle='#fff';g.fill(P(wall));g.fill(P(cloth));g.fill(P(peg1));g.fill(P(peg2));g.strokeStyle='#fff';g.lineCap='round';g.lineJoin='round';g.lineWidth=14;
+ g.stroke(P('M 210 198 L 350 187 L 425 181 L 450 175 L 500 164 L 550 155 L 660 136 L 690 128 L 750 113 L 820 96 L 850 90'));
+ g.lineWidth=14;g.stroke(P('M 210 219 L 350 209 L 425 201 L 450 196 L 500 187 L 550 177 L 660 163 L 690 157 L 750 145 L 820 129 L 885 117'));
+ g.globalCompositeOperation='destination-in';let m=cv(),mg=m.getContext('2d');mg.fillStyle='#fff';mg.fill(P(inner));g.drawImage(m,0,0);
+}
+async function gen(){
+ const [near,far,frame]=await Promise.all([load('near.png'),load('far.png'),load('../assets/frame.webp')]);
+ const nearC=cv(),n=nearC.getContext('2d');n.drawImage(near,0,0,1024,1536);
+ const farSrc=cv(),f=farSrc.getContext('2d');f.drawImage(far,0,0,1024,1536);
+ const mask=cv();fillMask(mask);
+ const balcony=cv(),b=balcony.getContext('2d');b.drawImage(nearC,0,0);b.globalCompositeOperation='destination-in';b.drawImage(mask,0,0);
+ // Extend the far plate beyond the slanted viewport using the last valid scene pixels.
+ // The fixed printed frame hides the overscan; no adjacent comic panel can leak in.
+ const city=cv(),g=city.getContext('2d');let src=f.getImageData(0,0,W,H),dst=g.createImageData(W,H);
+ for(let yy=0;yy<H;yy++)for(let xx=0;xx<W;xx++){
+  const x=Math.max(16,Math.min(1006,xx)),top=150-(x-14)*(63/994),bottom=455-(x-14)*(121/994);
+  let sy=yy<top?Math.ceil(top+(top-yy)):yy>bottom?Math.floor(bottom-(yy-bottom)):yy;sy=Math.max(Math.ceil(top),Math.min(Math.floor(bottom),sy));
+  let s=(sy*W+x)*4,d=(yy*W+xx)*4;dst.data[d]=src.data[s];dst.data[d+1]=src.data[s+1];dst.data[d+2]=src.data[s+2];dst.data[d+3]=255;
+ }g.putImageData(dst,0,0);
+ // The static lower print frame sits above the moving character torso.
+ const lip=cv(),lg=lip.getContext('2d');lg.drawImage(frame,0,325,W,H-325,0,325,W,H-325);
+ const preview=cv(),pg=preview.getContext('2d');pg.clip(P(inner));pg.drawImage(farSrc,0,0);const comp=cv(),cg=comp.getContext('2d');cg.drawImage(city,0,0);cg.drawImage(balcony,0,0);cg.drawImage(frame,0,0);
+ const data={};for(let [k,c] of Object.entries({'city.webp':city,'city-preview.webp':preview,'balcony.webp':balcony,'frame-lip.webp':lip,'test-composite.webp':comp}))data[k]=c.toDataURL('image/webp',.95).split(',')[1];return data;
+}
+</script>
