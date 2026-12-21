@@ -1,0 +1,66 @@
+<!doctype html><html lang=en><meta charset=utf-8><title>Alpine Ascent · RC Series</title><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><style>
+*{box-sizing:border-box}body{margin:0;overflow:hidden;background:radial-gradient(ellipse at 50% 40%,#f6f4e9,#dedcd1);font:14px Arial,sans-serif;color:#272b23;height:100%;background-attachment:fixed}canvas{display:block}
+header,footer{position:fixed;left:5%;right:5%;pointer-events:none}header{top:calc(5% + env(safe-area-inset-top))}small{font:bold 10px monospace;letter-spacing:.17em}h1{font-size:clamp(30px,4vw,62px);margin:7px 0 3px;letter-spacing:-.06em;line-height:1}em{color:#b84e28;font-style:normal}footer{text-align:center;bottom:calc(4.5% + env(safe-area-inset-bottom))}button{font:bold 13px Arial;border:0;background:#ffffffaa;color:inherit;border-radius:2em;padding:12px 16px;cursor:pointer;pointer-events:auto;touch-action:manipulation}button.on{background:#262b23;color:white}button:nth-of-type(5){background:#bc5027;color:white;margin-left:12px}nav{display:flex;gap:5px;justify-content:center;flex-wrap:wrap}p{font-size:12px;color:#56594e}#loader{position:absolute;inset:0;display:grid;place-items:center;pointer-events:none}
+@media(max-width:540px){button{font-size:12px;padding:12px 11px}button:nth-of-type(5){margin-left:0}nav{gap:4px}header{top:calc(6% + env(safe-area-inset-top))}footer{bottom:calc(6% + env(safe-area-inset-bottom))}}
+@media(max-height:530px){header{top:4%;left:3%}h1{font-size:22px}footer{bottom:3%}p,header span{display:none}button{font-size:12px;padding:9px 14px}}
+@media(max-width:375px){button{padding:11px 8px}} 
+header{z-index:2;display:flex;justify-content:space-between;align-items:flex-start;gap:14px}
+#cars{pointer-events:auto;display:flex;align-items:center;gap:3px;border-radius:32px;padding:4px;background:#ffffff8a;box-shadow:0 1px 8px #362e2110}
+#cars button{display:flex;align-items:center;gap:8px;white-space:nowrap;background:transparent;padding:12px 16px}
+#cars button[aria-pressed=true]{background:#292c24;color:white}
+#cars button:before{content:'';width:12px;height:12px;border-radius:50%;background:#747872;border:1px solid #ffffff70}
+#cars button:last-child:before{background:#d3a86f}
+#cars button:focus-visible{outline:2px solid #ba4b19}
+#status{font-size:12px;margin-top:6px;min-height:14px}
+#info span{font-size:13px}footer{z-index:2}
+@media(max-width:690px) and (min-height:531px){header{flex-direction:column;gap:8px;top:calc(4% + env(safe-area-inset-top))}#cars{align-self:center}#cars button{font-size:13px;padding:12px 17px}#status:empty{display:none}}
+@media(max-height:530px){header{left:calc(3% + env(safe-area-inset-left));right:calc(3% + env(safe-area-inset-right))}#cars button{padding:9px 12px;font-size:11px}#info span{display:none}}
+@media(max-width:530px) and (max-height:530px){#info{display:none}#cars{margin:auto}}
+@media(min-width:691px){#info h1{font-size:clamp(28px,3.6vw,55px)}}
+@media(max-height:740px) and (max-width:690px){#info span{display:none}header{gap:3px}}
+</style><header><div id=info><small>RAWLAB　/　RC SERIES　<em>01—02</em></small><h1>Defender 110</h1><span>Alpine Ascent　·　Graphite</span><div id=status role=status></div></div>
+<div id=cars role=group aria-label="Choose vehicle"><button aria-pressed=true>Defender 110</button><button aria-pressed=false>LC79 Pickup</button></div></header>
+<footer><p>Drag to orbit　/　Pinch to zoom</p><nav><button class=on>Trail</button><button>Side</button><button>Close</button><button>Rear</button><button>Pause</button><button>1×</button></nav></footer><div id=loader>Loading the trail…</div>
+<script>
+const by=q=>document.querySelector(q),pickers=[...document.querySelectorAll('#cars button')],controls=[...document.querySelectorAll('footer button')]
+let initial=new URLSearchParams(location.search).get('car')==='lc79'?1:0,current=-1
+window.carStatus=message=>by('#status').textContent=message
+window.selectedCar=n=>{
+ current=n;carStatus('')
+ pickers.forEach((b,i)=>b.setAttribute('aria-pressed',String(n===i)))
+ by('h1').textContent=n?'Land Cruiser 79':'Defender 110'
+ by('#info span').textContent='Alpine Ascent　·　'+(n?'Desert Sand':'Graphite')
+ document.title=by('h1').textContent+' · Alpine Ascent'
+ history.replaceState(null,'',location.pathname+(n?'?car=lc79':''))
+}
+function connect(){by('#loader')?.remove();pickers.forEach((b,i)=>b.onclick=()=>window.choose(i));window.choose(initial)}
+function film(){
+ if(by('video'))return
+ by('canvas')?.remove()
+ document.body.style.background='#fffff4'
+ by('footer p').textContent='Alpine Ascent · Film'
+ controls.slice(0,4).forEach(b=>b.hidden=true)
+ let v=document.createElement('video'),paused=false,rate=1
+ v.muted=true;v.playsInline=true;v.loop=true;v.autoplay=true
+ v.style.cssText='position:fixed;inset:0;margin:auto;width:min(100vw,77vh);height:67vh;object-fit:contain'
+ document.body.prepend(v)
+ const sync=()=>{controls[4].textContent=v.paused?'Drive':'Pause'}
+ v.onplay=v.onpause=sync
+ controls[4].onclick=()=>{paused=!v.paused;if(!paused)v.play().catch(sync);else v.pause()}
+ controls[5].onclick=()=>{rate=rate===1?2:rate===2?.5:1;v.playbackRate=rate;controls[5].textContent=rate===1?'1×':rate===2?'2×':'½×'}
+ window.choose=i=>{
+ if(i===current&&!v.error)return
+ const at=v.currentTime||0;selectedCar(i);carStatus('Loading…')
+ v.autoplay=!paused;v.poster=i?'./lc.jpg':'./defender.jpg'
+ v.onloadedmetadata=()=>{v.currentTime=at%v.duration;v.playbackRate=rate;carStatus('');if(!paused)v.play().catch(sync);else v.pause();sync()}
+ v.onerror=()=>carStatus('Film unavailable · tap the car to retry')
+ v.src=i?'./lc.mp4':'./defender.mp4'
+ }
+ current=-1;connect()
+}
+if(document.createElement('canvas').getContext('webgl2')){
+ let script=document.createElement('script');script.src='./garage.js'
+ script.onload=()=>{if(!window.ready3D)film();else{by('canvas').addEventListener('webglcontextlost',()=>{initial=current;film()},{once:true});connect()}}
+ script.onerror=film;document.body.append(script)
+}else film()
+</script></html>
