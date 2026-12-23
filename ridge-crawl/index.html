@@ -1,0 +1,73 @@
+<!doctype html>
+<html lang="zh-HK">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="robots" content="noindex,nofollow">
+<title>Ridge Crawl · MountainBlock</title>
+<meta name="theme-color" content="#202629">
+<link rel="preload" href="/ridge-crawl/dial.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="/ridge-crawl/screen.css">
+</head>
+<body>
+<canvas id="world" aria-label="Defender 110 四驅越野遊戲，可拖動畫面環視車身"></canvas>
+<div class="veil"></div>
+<svg width="0" height="0" style="position:absolute" xmlns="http://www.w3.org/2000/svg"><defs>
+<symbol id="mount" viewBox="0 0 64 40"><path fill="currentColor" d="M0 38 27 1l14 18-7 10-7-10-14 19Z"/><path fill="var(--hot)" d="M26 38 48 8l16 30H51l-5-10-7 10Z"/></symbol>
+<symbol id="reset" viewBox="0 0 24 24"><path d="M3.6 10a8.7 8.7 0 1 1 1.9 7.7M3.6 4.6V10H9"/></symbol>
+<symbol id="flag" viewBox="0 0 20 20"><path fill="currentColor" stroke="none" d="M2 2h1.6v17H2zm2 0h14v10H4zm0 0v3.4h3.5v3.3H4V12h3.5V8.7H11v3.3h3.5V8.7H18V5.4h-3.5V2H11v3.4H7.5V2zm7 3.4h3.5v3.3H11z" fill-rule="evenodd"/></symbol>
+<symbol id="pedal" viewBox="0 0 32 40"><rect x="6" y="2" width="20" height="36" rx="4"/><path d="M11 9v22m5-22v22m5-22v22"/></symbol>
+<symbol id="tilt" viewBox="0 0 110 62">
+<path d="M6 47A51 51 0 0 1 104 47" fill="none" stroke="#fff" stroke-opacity=".42" stroke-width="1.25"/>
+<path d="M6 47A51 51 0 0 1 15 29M95 29A51 51 0 0 1 104 47" fill="none" stroke-width="2.6" stroke="var(--hot)"/>
+<path d="M55 6v8M31 13l3 5M79 13l-3 5M15 28l5 4M95 28l-5 4M6 47l6-2M104 47l-6-2" stroke="currentColor" stroke-width="1.9"/>
+<path d="M18 48h74" stroke="#fff" opacity=".55" stroke-dasharray="2.5 3"/>
+</symbol>
+</defs></svg>
+<header>
+ <div class="brand"><svg><use href="#mount"/></svg><div>RIDGE CRAWL<small>DEFENDER 110</small></div></div>
+ <div class="course"><div class="distance"><span id="distance">0</span><span class="total"> / 120 M</span></div>
+ <div class="path"><div class="route"><div id="travel"></div><i></i><i></i><i></i><b></b></div><svg><use href="#flag"/></svg></div></div>
+ <nav>
+  <button id="camera" aria-label="轉換視角" title="轉換視角 (C)"><svg viewBox="0 0 24 24"><path d="M3 7.25h3.1L8 4.5h8l1.9 2.75H21a1 1 0 0 1 1 1v10.2a1.4 1.4 0 0 1-1.4 1.4H3.4A1.4 1.4 0 0 1 2 18.45V8.25a1 1 0 0 1 1-1Z"/><circle cx="12" cy="13" r="3.8"/></svg></button>
+  <button id="volume" aria-label="開啟聲音" title="聲音 (M)" aria-pressed="false"><svg viewBox="0 0 24 24"><path d="M3 9h4l5.5-4.5v15L7 15H3z"/><path class="muted" d="m16.5 9.5 5 5m0-5-5 5"/><path class="loud" d="M16 8a6 6 0 0 1 0 8m3-11a10 10 0 0 1 0 14"/></svg></button>
+  <button id="recover" aria-label="最近檢查點復位" title="復位 (R)"><svg><use href="#reset"/></svg></button>
+  <button id="pause" aria-label="暫停及操作說明" title="暫停 / 操作說明 (Esc)"><svg viewBox="0 0 24 24"><path stroke-width="3.6" stroke-linecap="butt" d="M8.3 4.5v15m7.4-15v15"/></svg></button>
+ </nav>
+</header>
+<div class="meter">
+ <div class="speed"><span id="speed">0</span><div><div class="gears"><b id="gear">D</b><button aria-label="慢爬模式" title="慢爬模式 (L)" aria-pressed="false" id="range">4H</button></div><div class="unit">KM/H</div></div></div>
+ <div class="tach"><div id="bar"></div></div>
+</div>
+<div class="keys">
+ <span><kbd>W</kbd>油門</span><span><kbd>S</kbd>煞車 / 倒車</span><span><kbd>A</kbd><kbd>D</kbd>轉向</span><span><kbd>L</kbd>慢爬</span><span><kbd>R</kbd>復位</span>
+</div>
+<div class="levels">
+ <div><svg viewBox="0 0 110 62"><use href="#tilt"/>
+ <g id="pitchDial" fill="currentColor"><path d="M30 43v-9l4-3 1-7h25l6 8 11 2 2 4v5h-5a6 6 0 0 0-12 0H47a6 6 0 0 0-12 0Zm9-16v5h6v-5zm9 0v5h6v-5zm9 0v5h6l-4-5z" fill-rule="evenodd"/><circle cx="41" cy="43" r="4.5"/><circle cx="68" cy="43" r="4.5"/><path d="M27 49h56v2H27z"/></g>
+ </svg><div class="reading"><span>PITCH</span><strong id="pitch">0°</strong></div></div>
+ <div id="rollGauge"><svg viewBox="0 0 110 62"><use href="#tilt"/>
+ <g id="rollDial" fill="currentColor"><path d="M38 43V32l3-9h28l3 9v11zm6-17-2 7h26l-2-7zm-3 10v3h5v-3zm23 0v3h5v-3z" fill-rule="evenodd"/><path d="M37 30h-4v4h5m35-4h4v4h-5M39 42v5h7v-5m18 0v5h7v-5M32 49h46v2H32z"/></g>
+ </svg><div class="reading"><span>ROLL</span><strong id="roll">0°</strong></div></div>
+</div>
+<div class="touch">
+ <div><button data-key="left" aria-label="左轉"><svg viewBox="0 0 24 24"><path d="m15 5-7 7 7 7"/></svg></button><button data-key="right" aria-label="右轉"><svg viewBox="0 0 24 24"><path d="m9 5 7 7-7 7"/></svg></button></div>
+ <button id="low" aria-label="慢爬模式" aria-pressed="false">慢爬</button>
+ <div class="pedals"><button data-key="down" aria-label="煞車及倒車"><svg viewBox="0 0 40 32"><use href="#pedal" transform="rotate(90 20 16)" x="4" y="-4" width="32" height="40"/></svg><span>煞車</span></button><button data-key="gas" aria-label="油門"><svg><use href="#pedal"/></svg><span>油門</span></button></div>
+</div>
+<div class="alert" id="alert" aria-live="polite"></div>
+<div id="notice" role="status"></div>
+<div id="panel" hidden>
+ <section><svg id="emblem"><use href="#mount"/></svg><h2 id="title">PAUSED</h2>
+ <div id="help">
+ <div class="guide"><span>油門</span><span>W&nbsp; / &nbsp;↑</span></div>
+ <div class="guide"><span>煞車，停車後長按倒車</span><span>S&nbsp; / &nbsp;↓</span></div>
+ <div class="guide"><span>左轉、右轉</span><span>A D&nbsp; / &nbsp;← →</span></div>
+ <div class="guide"><span>慢爬模式</span><span>L&nbsp; / &nbsp;4L</span></div>
+ <div class="guide"><span>復位、轉換視角</span><span>R&nbsp; / &nbsp;C</span></div>
+ <p id="hint">拖動畫面可以環視車身。落斜前收油，盡量令左右車輪保持同一高度。</p></div>
+ <p id="summary"></p><button id="resume">繼續行駛</button><button id="restart">由起點重新出發</button>
+ </section>
+</div>
+<div id="load"><svg><use href="#mount"/></svg><span>RIDGE CRAWL</span><div></div><p id="problem"></p></div>
+<script src="/ridge-crawl/drive.js" defer></script>
+</body></html>
