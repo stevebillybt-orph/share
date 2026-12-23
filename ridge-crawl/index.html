@@ -3,10 +3,10 @@
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <meta name="robots" content="noindex,nofollow">
-<title>Ridge Crawl · MountainBlock</title>
+<title>Ridge Crawl V2 · MountainBlock</title>
 <meta name="theme-color" content="#202629">
 <link rel="preload" href="/ridge-crawl/dial.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="/ridge-crawl/screen.css">
+<link rel="stylesheet" href="/ridge-crawl/screen.css?v=2">
 </head>
 <body>
 <canvas id="world" aria-label="Defender 110 四驅越野遊戲，可拖動畫面環視車身"></canvas>
@@ -24,7 +24,7 @@
 </symbol>
 </defs></svg>
 <header>
- <div class="brand"><svg><use href="#mount"/></svg><div>RIDGE CRAWL<small>DEFENDER 110</small></div></div>
+ <div class="brand"><svg><use href="#mount"/></svg><div>RIDGE CRAWL<small>DEFENDER 110 · V2</small></div></div>
  <div class="course"><div class="distance"><span id="distance">0</span><span class="total"> / 120 M</span></div>
  <div class="path"><div class="route"><div id="travel"></div><i></i><i></i><i></i><b></b></div><svg><use href="#flag"/></svg></div></div>
  <nav>
@@ -36,10 +36,13 @@
 </header>
 <div class="meter">
  <div class="speed"><span id="speed">0</span><div><div class="gears"><b id="gear">D</b><button aria-label="慢爬模式" title="慢爬模式 (L)" aria-pressed="false" id="range">4H</button></div><div class="unit">KM/H</div></div></div>
- <div class="tach"><div id="bar"></div></div>
+ <div class="contact" role="img" aria-label="四輪負重，橙色代表打滑，空心代表離地">
+ <div class="axle"></div><i></i><i></i><i></i><i></i>
+</div>
+<div class="tach"><div id="bar"></div></div>
 </div>
 <div class="keys">
- <span><kbd>W</kbd>油門</span><span><kbd>S</kbd>煞車 / 倒車</span><span><kbd>A</kbd><kbd>D</kbd>轉向</span><span><kbd>L</kbd>慢爬</span><span><kbd>R</kbd>復位</span>
+ <span><kbd>W</kbd>油門</span><span class="fine"><kbd>Shift</kbd>細油</span><span><kbd>S</kbd>煞車 / 倒車</span><span><kbd>A</kbd><kbd>D</kbd>轉向</span><span><kbd>L</kbd>慢爬</span><span><kbd>R</kbd>復位</span>
 </div>
 <div class="levels">
  <div><svg viewBox="0 0 110 62"><use href="#tilt"/>
@@ -52,22 +55,22 @@
 <div class="touch">
  <div><button data-key="left" aria-label="左轉"><svg viewBox="0 0 24 24"><path d="m15 5-7 7 7 7"/></svg></button><button data-key="right" aria-label="右轉"><svg viewBox="0 0 24 24"><path d="m9 5 7 7-7 7"/></svg></button></div>
  <button id="low" aria-label="慢爬模式" aria-pressed="false">慢爬</button>
- <div class="pedals"><button data-key="down" aria-label="煞車及倒車"><svg viewBox="0 0 40 32"><use href="#pedal" transform="rotate(90 20 16)" x="4" y="-4" width="32" height="40"/></svg><span>煞車</span></button><button data-key="gas" aria-label="油門"><svg><use href="#pedal"/></svg><span>油門</span></button></div>
+ <div class="pedals"><button data-key="down" aria-label="煞車及倒車"><svg viewBox="0 0 40 32"><use href="#pedal" transform="rotate(90 20 16)" x="4" y="-4" width="32" height="40"/></svg><span>煞車</span></button><button data-key="gas" aria-label="油門，上滑加油，下滑收油"><svg><use href="#pedal"/></svg><span id="power">油門</span></button></div>
 </div>
 <div class="alert" id="alert" aria-live="polite"></div>
 <div id="notice" role="status"></div>
 <div id="panel" hidden>
  <section><svg id="emblem"><use href="#mount"/></svg><h2 id="title">PAUSED</h2>
  <div id="help">
- <div class="guide"><span>油門</span><span>W&nbsp; / &nbsp;↑</span></div>
- <div class="guide"><span>煞車，停車後長按倒車</span><span>S&nbsp; / &nbsp;↓</span></div>
+ <div class="guide"><span id="power">油門</span><span>W&nbsp; / &nbsp;↑</span></div>
+ <div class="guide"><span>煞車，停定再按住倒車</span><span>S&nbsp; / &nbsp;↓</span></div>
  <div class="guide"><span>左轉、右轉</span><span>A D&nbsp; / &nbsp;← →</span></div>
  <div class="guide"><span>慢爬模式</span><span>L&nbsp; / &nbsp;4L</span></div>
  <div class="guide"><span>復位、轉換視角</span><span>R&nbsp; / &nbsp;C</span></div>
- <p id="hint">拖動畫面可以環視車身。落斜前收油，盡量令左右車輪保持同一高度。</p></div>
+ <p id="hint">手機按住油門上下滑動，調整油量。拖動畫面可以環視。<br>輪胎圖示愈滿，負重愈大。空心代表離地，橙色代表打滑。</p></div>
  <p id="summary"></p><button id="resume">繼續行駛</button><button id="restart">由起點重新出發</button>
  </section>
 </div>
 <div id="load"><svg><use href="#mount"/></svg><span>RIDGE CRAWL</span><div></div><p id="problem"></p></div>
-<script src="/ridge-crawl/drive.js" defer></script>
+<script src="/ridge-crawl/drive.js?v=2" defer></script>
 </body></html>
