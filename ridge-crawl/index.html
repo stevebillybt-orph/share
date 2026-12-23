@@ -3,18 +3,21 @@
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <meta name="robots" content="noindex,nofollow">
-<title>Ridge Crawl V2 · MountainBlock</title>
+<title>Ridge Crawl V3 · MountainBlock</title>
 <meta name="theme-color" content="#202629">
 <link rel="preload" href="/ridge-crawl/dial.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="/ridge-crawl/screen.css?v=2">
+<link rel="stylesheet" href="/ridge-crawl/screen.css?v=3">
+<link rel="stylesheet" href="/ridge-crawl/lab.css?v=3">
 </head>
 <body>
+<div id="game">
 <canvas id="world" aria-label="Defender 110 四驅越野遊戲，可拖動畫面環視車身"></canvas>
 <div class="veil"></div>
 <svg width="0" height="0" style="position:absolute" xmlns="http://www.w3.org/2000/svg"><defs>
+<symbol id="sliders" viewBox="0 0 24 24"><path d="M3 7h3m5 0h10M3 17h10m5 0h3"/><circle cx="8.5" cy="7" r="2.5"/><circle cx="15.5" cy="17" r="2.5"/></symbol>
 <symbol id="mount" viewBox="0 0 64 40"><path fill="currentColor" d="M0 38 27 1l14 18-7 10-7-10-14 19Z"/><path fill="var(--hot)" d="M26 38 48 8l16 30H51l-5-10-7 10Z"/></symbol>
 <symbol id="reset" viewBox="0 0 24 24"><path d="M3.6 10a8.7 8.7 0 1 1 1.9 7.7M3.6 4.6V10H9"/></symbol>
-<symbol id="flag" viewBox="0 0 20 20"><path fill="currentColor" stroke="none" d="M2 2h1.6v17H2zm2 0h14v10H4zm0 0v3.4h3.5v3.3H4V12h3.5V8.7H11v3.3h3.5V8.7H18V5.4h-3.5V2H11v3.4H7.5V2zm7 3.4h3.5v3.3H11z" fill-rule="evenodd"/></symbol>
+<symbol id="flag" viewBox="0 0 20 20"><path fill="currentColor" stroke="none" d="M2 2h1.6v17H2zm2 0h14v10H4zm0 0v3.4h3.5v3.3H4V12h3.5V8.7H11v3.3h3.5V8.7H18V5.4h-3.5V3H11v3.4H7.5V3zm7 3.4h3.5v3.3H11z" fill-rule="evenodd"/></symbol>
 <symbol id="pedal" viewBox="0 0 32 40"><rect x="6" y="2" width="20" height="36" rx="4"/><path d="M11 9v22m5-22v22m5-22v22"/></symbol>
 <symbol id="tilt" viewBox="0 0 110 62">
 <path d="M6 47A51 51 0 0 1 104 47" fill="none" stroke="#fff" stroke-opacity=".42" stroke-width="1.25"/>
@@ -24,10 +27,11 @@
 </symbol>
 </defs></svg>
 <header>
- <div class="brand"><svg><use href="#mount"/></svg><div>RIDGE CRAWL<small>DEFENDER 110 · V2</small></div></div>
+ <div class="brand"><svg><use href="#mount"/></svg><div>RIDGE CRAWL<small>DEFENDER 110 · V3</small></div></div>
  <div class="course"><div class="distance"><span id="distance">0</span><span class="total"> / 120 M</span></div>
  <div class="path"><div class="route"><div id="travel"></div><i></i><i></i><i></i><b></b></div><svg><use href="#flag"/></svg></div></div>
  <nav>
+  <button id="openLab" title="Defender Lab (G)" aria-label="LAB 車輛設定"><svg viewBox="0 0 24 24"><use href="#sliders"/></svg>LAB</button>
   <button id="camera" aria-label="轉換視角" title="轉換視角 (C)"><svg viewBox="0 0 24 24"><path d="M3 7.25h3.1L8 4.5h8l1.9 2.75H21a1 1 0 0 1 1 1v10.2a1.4 1.4 0 0 1-1.4 1.4H3.4A1.4 1.4 0 0 1 2 18.45V8.25a1 1 0 0 1 1-1Z"/><circle cx="12" cy="13" r="3.8"/></svg></button>
   <button id="volume" aria-label="開啟聲音" title="聲音 (M)" aria-pressed="false"><svg viewBox="0 0 24 24"><path d="M3 9h4l5.5-4.5v15L7 15H3z"/><path class="muted" d="m16.5 9.5 5 5m0-5-5 5"/><path class="loud" d="M16 8a6 6 0 0 1 0 8m3-11a10 10 0 0 1 0 14"/></svg></button>
   <button id="recover" aria-label="最近檢查點復位" title="復位 (R)"><svg><use href="#reset"/></svg></button>
@@ -62,15 +66,69 @@
 <div id="panel" hidden>
  <section><svg id="emblem"><use href="#mount"/></svg><h2 id="title">PAUSED</h2>
  <div id="help">
- <div class="guide"><span id="power">油門</span><span>W&nbsp; / &nbsp;↑</span></div>
+ <div class="guide"><span>油門</span><span>W&nbsp; / &nbsp;↑</span></div>
  <div class="guide"><span>煞車，停定再按住倒車</span><span>S&nbsp; / &nbsp;↓</span></div>
  <div class="guide"><span>左轉、右轉</span><span>A D&nbsp; / &nbsp;← →</span></div>
  <div class="guide"><span>慢爬模式</span><span>L&nbsp; / &nbsp;4L</span></div>
  <div class="guide"><span>復位、轉換視角</span><span>R&nbsp; / &nbsp;C</span></div>
+ <div class="guide"><span>車輛設定</span><span>G&nbsp; / &nbsp;LAB</span></div>
  <p id="hint">手機按住油門上下滑動，調整油量。拖動畫面可以環視。<br>輪胎圖示愈滿，負重愈大。空心代表離地，橙色代表打滑。</p></div>
  <p id="summary"></p><button id="resume">繼續行駛</button><button id="restart">由起點重新出發</button>
  </section>
 </div>
 <div id="load"><svg><use href="#mount"/></svg><span>RIDGE CRAWL</span><div></div><p id="problem"></p></div>
-<script src="/ridge-crawl/drive.js?v=2" defer></script>
+</div>
+<div id="lab" hidden role="dialog" aria-modal="true" tabindex="-1" aria-labelledby="labTitle">
+ <div class="studio">
+  <div class="labBrand"><svg><use href="#mount"/></svg> RIDGE CRAWL <i></i> <b>LAB</b></div>
+  <h1 id="labTitle">DEFENDER <em>110</em></h1>
+  <canvas id="showcar" aria-label="拖動旋轉 Defender 110 預覽，雙擊回復視角"></canvas>
+  <div class="orbit">
+   <div class="angles" role="group" aria-label="預覽視角">
+    <button>前側</button><button>正側</button><button>後側</button>
+   </div>
+   <span><svg viewBox="0 0 28 22"><path d="M11 16c-5-.5-9-2.4-9-5.4C2 7.3 7.7 5 14 5s12 2.3 12 5.6c0 2.7-3.7 4.6-8.5 5.3m3-3.4-3.6 3.7 4.3 2.2"/></svg>拖動旋轉</span>
+  </div>
+ </div>
+ <div class="bench">
+  <div class="benchHead">
+   <div><svg viewBox="0 0 24 24"><use href="#sliders"/></svg>車輛設定</div>
+   <button id="closeLab" aria-label="取消修改，離開 Lab" title="取消修改 (Esc)"><svg viewBox="0 0 24 24"><path d="m6 6 12 12M6 18 18 6"/></svg></button>
+  </div>
+  <div class="labScroll">
+   <div class="setLine"><span>底盤預設</span><span id="modified" hidden>已微調</span>
+    <button id="stockLab"><svg><use href="#reset"/></svg>全部還原</button></div>
+   <div class="presets" role="group" aria-label="底盤預設">
+    <button><svg viewBox="0 0 32 24"><path d="m3 18 5-9h16l5 9M16 9v2m0 4v3"/></svg>原裝</button>
+    <button><svg viewBox="0 0 32 24"><path d="M2 20 13 4l6 8 4-5 7 13H2ZM9 10l4 2 3-3m-1 8 4-5"/></svg>攀岩</button>
+    <button><svg viewBox="0 0 32 24"><path d="m2 17 5-7 6 4 1 5H2zm14-6 2-6 5 2-1 4zm3 8 7-6 4 6z"/></svg>碎石路</button>
+   </div>
+   <p id="presetHelp"></p>
+   <div class="subtabs" role="group" aria-label="調校項目">
+    <button>外觀</button><button>胎壓</button><button>懸掛</button><button>差速鎖</button>
+   </div>
+   <div class="sheet">
+    <div class="colorLabel">車身色<span id="paintName"></span></div>
+    <div class="swatches" id="paint" role="group" aria-label="車身色"></div>
+    <div class="colorLabel">輪圈色<span id="rimName"></span></div>
+    <div class="swatches" id="rim" role="group" aria-label="輪圈色"></div>
+   </div>
+   <div class="sheet" hidden>
+    <div id="pressure"></div>
+    <p>低胎壓令輪胎更貼石面，抓地力會增加，滾動阻力亦會變大。前後胎壓可以分開較。</p>
+   </div>
+   <div class="sheet" hidden><div id="suspension"></div>
+    <p>彈簧軟啲更貼地，阻尼大啲可以減少回彈。升高車身過石級容易啲，但打斜行更易反車。</p>
+   </div>
+   <div class="sheet" hidden>
+    <label class="lockLine">前差速鎖<input type="checkbox" id="frontLock" role="switch"></label>
+    <p>鎖住左右前輪轉速。前輪單邊離地時仍有牽引力，轉向會較吃力。</p>
+    <label class="lockLine">後差速鎖<input type="checkbox" id="rearLock" role="switch"></label>
+    <p>後輪單邊打滑時，另一邊仍可推車上石。過急彎時兩邊車胎會互相拖住。</p>
+   </div>
+  </div>
+  <div class="benchFoot"><button id="applyLab">套用並試車 <svg viewBox="0 0 24 24"><path d="M3 12h17m-6-6 6 6-6 6"/></svg></button></div>
+ </div>
+</div>
+<script src="/ridge-crawl/drive.js?v=3" defer></script>
 </body></html>
