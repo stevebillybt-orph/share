@@ -1,0 +1,184 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,viewport-fit=cover,user-scalable=no">
+<meta name="theme-color" content="#e9e6dd">
+<title>Bark — Material Study 01 · Orph Lab</title>
+<meta name="robots" content="noindex,nofollow">
+<link rel="icon" href="data:,">
+<base href="/bark/">
+<style>
+:root{--ink:#282924;--soft:#5f6059;--line:rgba(43,45,38,.21);--panel:#f8f7f2bc;--active:#292d26;--on:#f6f4ec;--size:44px;--gap:clamp(22px,3.7vw,64px);--pad:clamp(24px,4.7vh,58px);--sans:-apple-system,BlinkMacSystemFont,'Helvetica Neue',Arial,sans-serif}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+body{margin:0;overflow:hidden;color:var(--ink);font-family:var(--sans);background:#e5e2d9;user-select:none;-webkit-user-select:none;font-size:14px;touch-action:none}
+button{font:inherit;cursor:pointer;border:0;background:none;color:inherit;align-items:center;justify-content:center;margin:0;padding:0;display:inline-flex;transition:background .2s,color .2s,transform .23s,border-color .2s;touch-action:manipulation}
+button:focus-visible{outline:2px solid #a8794a;outline-offset:4px}
+button:active{transform:scale(.94)}
+svg{display:block;stroke:currentColor;fill:none;stroke-width:1.55;stroke-linecap:round;stroke-linejoin:round;flex-shrink:0}
+svg.icon{width:20px;height:20px}
+#scene,#cover,#frame{position:fixed;inset:0;width:100%;height:100%;display:block}
+#scene{touch-action:none;cursor:grab;outline:none}
+#scene:active{cursor:grabbing}
+#cover{display:grid;place-items:center;background:#d4d0c9;pointer-events:none;overflow:hidden;transition:opacity .6s;opacity:1}
+#frame{position:relative;object-fit:contain}
+.live #cover{opacity:0}
+header,footer,#hint,.toolbox{position:fixed;z-index:2;transition:opacity .4s}
+header,footer{left:max(var(--gap),env(safe-area-inset-left));right:max(var(--gap),env(safe-area-inset-right));display:flex;align-items:center;justify-content:space-between;pointer-events:none}
+header{top:max(var(--pad),env(safe-area-inset-top));align-items:flex-start}
+footer{bottom:max(var(--pad),env(safe-area-inset-bottom))}
+.brand{display:flex;align-items:center;gap:16px}
+#rings{width:58px;height:58px;stroke-width:1.15}
+h1{font-family:Georgia,'Times New Roman',serif;font-weight:400;font-size:clamp(36px,3.55vw,56px);letter-spacing:-.05em;line-height:1.1;margin:0}
+.small{font-family:'SFMono-Regular',Consolas,'Liberation Mono',monospace;letter-spacing:.135em;text-transform:uppercase;line-height:1.5;font-size:10px;font-weight:500}
+#material{margin:1px 0 0 2px}
+button,.toolbox{pointer-events:auto}
+.tools{display:flex;gap:10px;align-items:center}
+.round{width:var(--size);height:var(--size);border-radius:50%;border:1px solid var(--line);background:rgba(242,240,233,.35);backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px)}
+.round[aria-pressed=true]{background:var(--active);border-color:var(--active);color:var(--on)}
+#togglespin{width:auto;padding:0 17px;gap:9px;border-radius:42px;font-size:13px;font-weight:510;letter-spacing:-.02em}
+#togglespin svg{width:17px;height:17px}
+#nameplate{display:flex;flex-direction:column;gap:6px}
+#scale{color:var(--ink);letter-spacing:.11em;font-size:11px}
+#tech{font-size:13px;color:var(--soft);letter-spacing:-.015em;line-height:1.2}
+.tabset{display:flex;position:fixed;left:50%;bottom:max(var(--pad),env(safe-area-inset-bottom));transform:translateX(-50%);background:var(--panel);backdrop-filter:blur(22px);-webkit-backdrop-filter:blur(22px);padding:5px;border:1px solid #fffcf5a8;border-radius:99px;box-shadow:0 4px 18px #3528160a,0 1px 2px #3827140b;gap:1px;pointer-events:auto}
+.tab{border-radius:36px;gap:9px;white-space:nowrap;font-size:14px;letter-spacing:-.02em;font-weight:510;padding:0 20px;height:43px;line-height:1}
+.tab[aria-pressed=true]{background:var(--active);color:var(--on)}
+.tab svg{width:22px;height:20px}
+.tooldock{display:flex;gap:10px}
+#zoom{border-radius:32px;display:flex;align-items:center;backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);background:#f4f3eb66;border:1px solid var(--line);height:var(--size);overflow:hidden}
+#zoom button{width:43px;height:100%}
+#zoom i{width:1px;height:15px;background:var(--line)}
+#hint{bottom:calc(max(var(--pad),env(safe-area-inset-bottom)) + 74px);left:50%;transform:translateX(-50%);text-align:center;font-size:12px;line-height:1.4;letter-spacing:.007em;color:var(--soft);white-space:nowrap;pointer-events:none}
+#restore{position:fixed;top:max(var(--pad),env(safe-area-inset-top));right:max(var(--gap),env(safe-area-inset-right));opacity:0;pointer-events:none;z-index:3}
+.hide header,.hide footer,.hide #hint,.hide .toolbox{opacity:0}
+.hide button,.hide .tabset{pointer-events:none}
+.hide #restore{opacity:.56;pointer-events:auto}
+body.rake{--ink:#f3f0e7;--soft:#e3ded2bb;--line:#ffffff43;--panel:#403c36ba;--active:#ece9e0;--on:#302e2b;background:#302d2a}
+.rake .round,.rake #zoom{background:#43403d44}
+.rake .tabset{border-color:#ffffff33}
+.hidden{display:none!important}
+#hint.vanish{opacity:0}
+#load{position:fixed;left:0;top:0;height:2px;z-index:5;width:100%;background:#705c3f;transform-origin:left;animation:progress 1.9s ease-in-out infinite}
+.live #load,.still #load{display:none}
+.still .tools,.still .tooldock{display:none}
+@keyframes progress{0%{transform:scaleX(.01);opacity:1}90%,100%{transform:scaleX(1);opacity:0}}
+@media(hover:hover){.round:hover:not([aria-pressed=true]),.tab[aria-pressed=false]:hover,#zoom button:hover{background:#ffffff66}.rake .round:hover:not([aria-pressed=true]),.rake .tab[aria-pressed=false]:hover,.rake #zoom button:hover{background:#ffffff24}}
+@media(max-width:960px){:root{--gap:24px;--size:41px}#togglespin{padding:0 13px}.tab{padding:0 14px;gap:7px;font-size:13px}#scale{font-size:10px}#tech{font-size:12px}}
+@media(max-width:760px),(max-aspect-ratio:4/5){
+:root{--gap:20px;--size:40px;--pad:25px}
+header{align-items:center}.brand{gap:9px}#rings{width:41px;height:41px}h1{font-size:34px}#material{font-size:8px;letter-spacing:.1em}.tools{gap:6px}#togglespin{width:var(--size);padding:0}#togglespin span{display:none}.tabset{gap:0;bottom:calc(max(14px,env(safe-area-inset-bottom)) + 3px);width:min(calc(100vw - 32px),425px);justify-content:space-between}.tab{flex:1 1 auto;padding:0 9px;gap:6px;font-weight:500;font-size:13px;height:43px}.tab svg{width:19px}#nameplate{gap:4px}footer{bottom:calc(max(14px,env(safe-area-inset-bottom)) + 79px)}.tooldock{gap:7px}#zoom button{width:38px}#hint{bottom:calc(max(14px,env(safe-area-inset-bottom)) + 133px);font-size:11px}
+}
+@media(max-width:370px){:root{--gap:14px;--size:36px}#rings{display:none}.tab{padding:0 8px;font-size:12px}.tab svg{width:17px}.small{font-size:9px}#tech{font-size:11px}}
+@media(max-height:525px) and (orientation:landscape){
+:root{--pad:13px;--gap:22px;--size:36px}header{align-items:flex-start}.brand{gap:10px}#rings{width:36px;height:36px}h1{font-size:28px}.small,#material{font-size:8px}.tabset{width:auto;bottom:var(--pad);padding:4px}.tab{height:34px;font-size:12px;padding:0 12px}.tab svg{width:18px}.tooldock{gap:6px}#zoom button{width:33px}footer{bottom:var(--pad)}#hint{display:none}#tech{font-size:10px}#scale{font-size:9px}
+}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+
+:root{--gap:clamp(24px,3.9vw,70px);--soft:#57584e;--panel:#faf9f2cc;--active:#292e24;--line:#35392d39}
+#material{letter-spacing:.16em} #rings{stroke-width:1.4}
+#cover{background:#e8e5db}
+#frame{object-fit:contain}
+#hint{transition:opacity .32s;max-width:95vw;line-height:1.35}
+#hint:not(.vanish){padding:6px 12px;background:var(--panel);border-radius:22px;-webkit-backdrop-filter:blur(16px);backdrop-filter:blur(16px)}
+#gradeControls{position:fixed;top:max(var(--pad),env(safe-area-inset-top));left:50%;transform:translateX(-50%);display:flex;gap:10px;align-items:center;pointer-events:auto;z-index:2}
+#grades{position:relative;border:1px solid var(--line);box-shadow:0 2px 8px #391f0905,inset 0 1px #ffffff26;background:var(--panel);padding:4px;border-radius:48px;-webkit-backdrop-filter:blur(16px);backdrop-filter:blur(16px);display:flex;align-items:center;gap:2px}
+.grade{border-radius:30px;min-width:88px;padding:0 17px;height:37px;font-size:13px;font-weight:540;gap:8px;letter-spacing:-.016em;position:relative;line-height:1}
+.grade:hover{background:#807b6f19}
+.grade[aria-pressed="true"],#macro[aria-pressed="true"]{background:var(--active);color:var(--on);border-color:var(--active)}
+.grade svg{height:14px;width:14px;stroke-width:2;stroke-linecap:round}
+.grade[data-grade="2"] svg{overflow:visible}
+.grade:after{position:absolute;bottom:4px;content:'';border-radius:2px;width:18%;height:2px;background:currentColor;transform:scaleX(0);opacity:0}
+.grade.pending:after{animation:busy 1.2s ease-in-out infinite;opacity:.7}
+@keyframes busy{0%,100%{transform:translateX(-92%) scaleX(.45)}50%{transform:translateX(92%) scaleX(1)}}
+#macro{border-radius:30px;gap:8px;white-space:nowrap;width:auto;padding:0 16px;font-size:13px;font-weight:520;background:var(--panel);height:45px}
+#macro svg{width:18px;height:18px}
+.hide #gradeControls,.still #gradeControls{opacity:0;pointer-events:none}
+#status{position:fixed;z-index:5;left:0;top:0;width:100%;height:2px;background:#b28758;pointer-events:none;transform-origin:left;opacity:0}
+.wait #status{animation:progress 2.2s ease-in-out infinite}
+#gradeControls,#nameplate{transition:opacity .3s}
+#statusnote{font-size:11px;position:absolute;top:calc(100% + 8px);left:50%;transform:translateX(-50%);text-align:center;white-space:nowrap;color:var(--soft);padding:5px 11px;border-radius:18px;background:var(--panel);pointer-events:none}
+#statusnote:empty {display:none}
+#nameplate{pointer-events:none}
+body.close #nameplate{opacity:0}
+body.close #brandText,body.close #rings{filter:drop-shadow(0 1px 7px #fff9)}
+body.close header .brand{border-radius:15px;background:var(--panel);backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);padding:7px 10px;margin:-7px -10px}
+body.close .round,body.close #zoom{background:var(--panel)}
+body.close .round[aria-pressed=true]{background:var(--active)}
+body.hide #restore{background:var(--panel)}
+body.hide #grades{pointer-events:none}
+@media(max-width:1060px){
+#macro{width:43px;height:43px;padding:0}#macro span{display:none}.grade{min-width:73px;padding:0 13px;gap:6px}#gradeControls{gap:7px}
+}
+@media(min-width:761px) and (max-width:925px) and (min-height:526px){
+#togglespin{width:var(--size);padding:0}#togglespin span{display:none}#material{font-size:8px}.brand{gap:9px}#rings{width:42px;height:42px}
+}
+@media(max-width:760px),(max-aspect-ratio:4/5){
+:root{--gap:20px;--size:41px;--pad:22px}
+#material{letter-spacing:.12em}
+#gradeControls{top:calc(max(var(--pad),env(safe-area-inset-top)) + 67px);gap:8px;justify-content:space-between;width:min(calc(100vw - 40px),425px)}
+#grades{flex:1;justify-content:space-between;padding:4px;gap:0}
+.grade{font-size:13px;min-width:unset;flex:auto;padding:0 10px;gap:6px;height:35px}
+#macro{width:44px;height:44px}#hint{white-space:normal;width:max-content;max-width:94vw}
+#statusnote{font-size:10px}
+}
+@media(max-width:370px){
+:root{--gap:14px;--size:36px;--pad:15px}
+#gradeControls{width:calc(100vw - 28px);top:calc(max(var(--pad),env(safe-area-inset-top)) + 57px)}
+.grade{padding:0 7px;font-size:12px}.grade svg{width:12px}#macro{width:40px;height:40px}
+#hint:not(.vanish){padding:5px 9px}
+}
+@media(max-height:525px) and (orientation:landscape){
+:root{--pad:12px;--size:36px;--gap:16px}
+#gradeControls{top:max(var(--pad),env(safe-area-inset-top));gap:6px;width:auto}
+#grades{padding:3px}#macro{width:36px;height:36px}.grade{font-size:12px;padding:0 10px;height:31px;min-width:auto}
+#togglespin{width:var(--size);padding:0}#togglespin span{display:none}.tools{gap:5px}#material{font-size:8px}
+#rings{width:35px;height:35px}.brand{gap:8px}#nameplate{display:none}footer{justify-content:flex-end}
+#statusnote{font-size:10px}#hint{font-size:10px}
+}
+@media(max-height:525px) and (orientation:landscape) and (max-width:760px){
+.grade{padding:0 10px}.grade svg,#rings,#material{display:none}
+#reset{display:flex}#zoom{display:none}.tabset{max-width:calc(100vw - 139px)}
+}
+@media(max-height:525px) and (orientation:landscape) and (max-width:625px){
+#clean{display:none}.grade{padding:0 7px}.tools{gap:5px}
+}
+@media(prefers-reduced-motion:reduce){.grade.pending:after{animation:none;transform:scaleX(1)}}
+</style>
+</head>
+<body>
+<div id="status"></div>
+<div id="load"></div>
+<canvas id="scene" tabindex="0" aria-label="3D viewer. Drag to orbit. Pinch or use the wheel to zoom. Double tap a point to inspect it."></canvas>
+<div id="cover"><img id="frame" src="data/tiny0.jpg" alt="Studio render of the bark fragment"></div>
+<header>
+<div class="brand"><svg id="rings" viewBox="0 0 64 64" aria-hidden="true"><path d="M33.21,35.00 33.32,35.23 33.35,35.47 33.31,35.70 33.23,35.91 33.15,36.13 33.07,36.34 32.95,36.54 32.79,36.70 32.61,36.85 32.46,37.00 32.34,37.17 32.21,37.35 32.05,37.48 31.85,37.56 31.64,37.62 31.45,37.70 31.28,37.80 31.11,37.89 30.91,37.94 30.72,37.96 30.53,37.99 30.34,38.05 30.15,38.09 29.95,38.07 29.76,37.98 29.59,37.85 29.43,37.74 29.26,37.68 29.09,37.63 28.93,37.55 28.77,37.46 28.61,37.39 28.42,37.36 28.20,37.33 28.01,37.26 27.86,37.13 27.73,36.98 27.59,36.83 27.42,36.70 27.25,36.56 27.12,36.38 27.03,36.18 26.97,35.97 26.90,35.76 26.83,35.55 26.81,35.33 26.87,35.11 26.97,34.90 27.04,34.69 27.06,34.49 27.06,34.28 27.08,34.06 27.13,33.86 27.20,33.66 27.25,33.45 27.30,33.22 27.39,33.02 27.53,32.85 27.72,32.73 27.90,32.61 28.05,32.47 28.20,32.32 28.37,32.20 28.57,32.13 28.78,32.10 28.98,32.07 29.18,32.02 29.37,31.99 29.57,32.02 29.77,32.08 29.95,32.12 30.14,32.10 30.33,32.04 30.53,32.00 30.72,32.02 30.91,32.09 31.09,32.16 31.27,32.23 31.45,32.31 31.59,32.45 31.71,32.63 31.81,32.80 31.94,32.94 32.09,33.06 32.24,33.18 32.35,33.34 32.42,33.52 32.50,33.70 32.61,33.86 32.73,34.02 32.83,34.20 32.90,34.39 32.96,34.59 33.07,34.79Z"/><path d="M37.98,34.48 38.23,35.02 38.29,35.58 38.15,36.11 37.94,36.61 37.74,37.11 37.55,37.61 37.28,38.06 36.91,38.45 36.51,38.80 36.16,39.16 35.87,39.56 35.55,39.95 35.15,40.23 34.67,40.40 34.19,40.52 33.76,40.70 33.37,40.95 32.97,41.18 32.54,41.33 32.09,41.40 31.64,41.48 31.20,41.61 30.75,41.71 30.30,41.65 29.86,41.41 29.46,41.10 29.07,40.88 28.68,40.76 28.27,40.66 27.88,40.51 27.51,40.31 27.12,40.14 26.67,40.04 26.20,39.95 25.76,39.76 25.42,39.44 25.13,39.08 24.80,38.74 24.40,38.44 23.98,38.11 23.66,37.71 23.47,37.24 23.34,36.75 23.20,36.26 23.07,35.76 23.06,35.24 23.20,34.73 23.42,34.24 23.57,33.77 23.59,33.29 23.55,32.79 23.57,32.29 23.69,31.81 23.85,31.34 23.99,30.85 24.12,30.34 24.33,29.86 24.66,29.48 25.08,29.18 25.48,28.88 25.83,28.53 26.16,28.15 26.56,27.85 27.04,27.70 27.54,27.65 28.03,27.61 28.49,27.53 28.95,27.49 29.41,27.54 29.87,27.67 30.30,27.75 30.73,27.70 31.18,27.56 31.64,27.47 32.09,27.54 32.51,27.72 32.92,27.92 33.34,28.09 33.74,28.30 34.09,28.60 34.36,28.99 34.62,29.37 34.93,29.68 35.30,29.93 35.65,30.22 35.90,30.59 36.06,31.03 36.23,31.45 36.47,31.83 36.77,32.20 37.03,32.61 37.21,33.05 37.40,33.51 37.66,33.98Z"/><path d="M42.85,33.96 43.20,34.82 43.23,35.69 42.98,36.51 42.61,37.30 42.30,38.08 42.00,38.86 41.61,39.59 41.05,40.21 40.43,40.76 39.86,41.32 39.38,41.92 38.86,42.50 38.20,42.92 37.43,43.15 36.68,43.33 36.02,43.62 35.44,44.05 34.84,44.47 34.17,44.73 33.46,44.87 32.77,45.01 32.07,45.21 31.36,45.33 30.64,45.21 29.96,44.82 29.33,44.36 28.71,44.04 28.07,43.89 27.42,43.79 26.79,43.57 26.20,43.25 25.59,42.96 24.91,42.77 24.18,42.57 23.53,42.24 23.01,41.73 22.56,41.15 22.03,40.63 21.37,40.18 20.71,39.68 20.20,39.05 19.91,38.30 19.74,37.51 19.56,36.73 19.41,35.95 19.41,35.15 19.63,34.35 19.94,33.58 20.13,32.85 20.12,32.09 20.02,31.30 20.03,30.50 20.22,29.74 20.49,29.01 20.73,28.26 20.95,27.46 21.28,26.72 21.79,26.10 22.41,25.60 23.02,25.10 23.54,24.51 24.06,23.89 24.70,23.43 25.47,23.21 26.30,23.18 27.08,23.16 27.81,23.07 28.53,23.02 29.26,23.10 29.97,23.29 30.65,23.39 31.33,23.28 32.03,23.06 32.76,22.95 33.45,23.10 34.09,23.43 34.71,23.78 35.35,24.06 35.99,24.36 36.54,24.80 37.00,25.37 37.43,25.94 37.95,26.39 38.54,26.77 39.09,27.23 39.46,27.84 39.70,28.54 39.94,29.20 40.33,29.79 40.82,30.37 41.27,31.00 41.61,31.69 41.94,32.41 42.36,33.16Z"/><path d="M47.76,33.44 48.17,34.61 48.15,35.79 47.75,36.91 47.23,37.97 46.81,39.03 46.44,40.10 45.93,41.11 45.20,41.97 44.34,42.72 43.55,43.46 42.85,44.25 42.10,44.99 41.18,45.51 40.13,45.80 39.12,46.06 38.27,46.51 37.51,47.15 36.72,47.78 35.82,48.20 34.86,48.41 33.90,48.59 32.94,48.81 31.97,48.95 30.99,48.76 30.06,48.24 29.19,47.65 28.34,47.27 27.45,47.13 26.53,47.02 25.65,46.73 24.85,46.27 24.04,45.82 23.14,45.48 22.20,45.16 21.34,44.67 20.64,43.97 20.01,43.20 19.27,42.52 18.34,41.92 17.42,41.25 16.74,40.38 16.39,39.34 16.21,38.25 16.03,37.18 15.86,36.12 15.86,35.04 16.13,33.96 16.50,32.93 16.69,31.93 16.60,30.89 16.42,29.79 16.43,28.70 16.72,27.67 17.13,26.68 17.48,25.67 17.79,24.59 18.22,23.56 18.88,22.69 19.69,21.97 20.48,21.24 21.18,20.40 21.90,19.55 22.81,18.94 23.90,18.70 25.05,18.72 26.14,18.75 27.15,18.67 28.13,18.60 29.11,18.69 30.08,18.91 31.00,19.01 31.92,18.86 32.88,18.58 33.86,18.49 34.79,18.75 35.64,19.25 36.47,19.75 37.33,20.12 38.21,20.48 38.99,21.02 39.65,21.74 40.28,22.46 41.01,23.05 41.82,23.58 42.55,24.24 43.03,25.09 43.32,26.05 43.66,26.96 44.21,27.75 44.93,28.53 45.60,29.37 46.12,30.31 46.58,31.31 47.15,32.34Z"/><path d="M52.68,32.92 53.11,34.41 53.01,35.89 52.45,37.29 51.80,38.63 51.29,39.97 50.87,41.34 50.26,42.64 49.34,43.73 48.23,44.66 47.19,45.56 46.25,46.51 45.26,47.39 44.09,48.02 42.77,48.39 41.54,48.76 40.51,49.40 39.60,50.30 38.62,51.17 37.49,51.73 36.26,51.99 35.03,52.19 33.81,52.43 32.57,52.56 31.33,52.31 30.15,51.69 29.05,51.00 27.95,50.59 26.79,50.48 25.60,50.36 24.48,49.97 23.48,49.32 22.49,48.66 21.41,48.16 20.26,47.69 19.19,47.05 18.31,46.18 17.49,45.24 16.51,44.41 15.31,43.67 14.14,42.81 13.32,41.70 12.93,40.36 12.77,38.97 12.60,37.61 12.40,36.27 12.39,34.92 12.66,33.58 13.03,32.28 13.18,31.00 13.01,29.67 12.77,28.27 12.79,26.88 13.20,25.58 13.76,24.35 14.23,23.08 14.62,21.71 15.13,20.38 15.92,19.23 16.90,18.26 17.87,17.29 18.76,16.20 19.71,15.15 20.90,14.44 22.34,14.22 23.84,14.33 25.23,14.42 26.51,14.34 27.74,14.23 28.97,14.30 30.18,14.52 31.35,14.63 32.52,14.46 33.73,14.15 34.95,14.10 36.10,14.50 37.16,15.18 38.19,15.80 39.29,16.22 40.42,16.61 41.46,17.21 42.35,18.05 43.18,18.92 44.11,19.67 45.13,20.37 46.01,21.23 46.59,22.34 46.95,23.57 47.39,24.71 48.14,25.69 49.12,26.65 50.03,27.71 50.73,28.91 51.31,30.18 51.98,31.51Z"/><path d="M57.54,32.40 57.95,34.19 57.76,35.98 57.08,37.66 56.31,39.27 55.76,40.90 55.30,42.58 54.60,44.16 53.47,45.49 52.08,46.58 50.75,47.61 49.57,48.70 48.35,49.72 46.94,50.46 45.40,50.95 43.97,51.47 42.79,52.34 41.73,53.53 40.56,54.64 39.18,55.34 37.68,55.63 36.17,55.80 34.68,56.04 33.18,56.17 31.68,55.90 30.24,55.20 28.89,54.46 27.53,54.03 26.10,53.93 24.65,53.77 23.31,53.23 22.13,52.34 20.99,51.44 19.73,50.75 18.37,50.15 17.09,49.38 16.00,48.36 14.97,47.27 13.74,46.30 12.28,45.41 10.89,44.37 9.95,42.99 9.57,41.34 9.45,39.64 9.27,38.01 9.02,36.42 8.93,34.80 9.15,33.19 9.49,31.62 9.59,30.06 9.34,28.44 9.05,26.73 9.13,25.05 9.67,23.50 10.39,22.02 10.98,20.48 11.42,18.82 11.98,17.16 12.87,15.71 14.02,14.47 15.19,13.26 16.30,11.96 17.51,10.74 19.02,9.97 20.81,9.81 22.66,10.02 24.35,10.17 25.88,10.06 27.35,9.88 28.82,9.91 30.28,10.13 31.70,10.26 33.11,10.09 34.56,9.80 36.02,9.82 37.39,10.37 38.64,11.20 39.89,11.91 41.24,12.33 42.66,12.70 43.98,13.32 45.10,14.27 46.13,15.32 47.25,16.25 48.45,17.14 49.48,18.23 50.15,19.59 50.58,21.08 51.16,22.43 52.15,23.60 53.41,24.74 54.57,26.02 55.43,27.49 56.09,29.06 56.81,30.69Z"/><path d="M62.30,31.88 62.69,33.97 62.42,36.05 61.64,38.01 60.80,39.90 60.22,41.84 59.74,43.83 58.92,45.68 57.55,47.21 55.86,48.44 54.23,49.59 52.80,50.81 51.38,51.98 49.76,52.88 48.03,53.52 46.44,54.24 45.12,55.38 43.90,56.86 42.53,58.21 40.89,59.00 39.10,59.28 37.31,59.41 35.55,59.64 33.79,59.80 32.02,59.53 30.32,58.81 28.71,58.02 27.09,57.59 25.39,57.47 23.69,57.22 22.14,56.46 20.81,55.29 19.54,54.12 18.12,53.25 16.54,52.54 15.03,51.67 13.71,50.53 12.45,49.30 10.98,48.19 9.27,47.14 7.69,45.89 6.68,44.23 6.31,42.29 6.22,40.29 6.02,38.39 5.65,36.55 5.43,34.69 5.56,32.81 5.84,30.96 5.88,29.12 5.58,27.19 5.28,25.19 5.45,23.22 6.15,21.41 7.03,19.70 7.70,17.88 8.16,15.88 8.75,13.88 9.74,12.11 11.07,10.61 12.47,9.18 13.83,7.71 15.34,6.38 17.19,5.59 19.34,5.51 21.52,5.82 23.50,6.00 25.26,5.83 26.96,5.54 28.68,5.51 30.39,5.75 32.05,5.93 33.70,5.81 35.39,5.56 37.07,5.67 38.65,6.33 40.11,7.28 41.59,8.02 43.22,8.39 44.95,8.69 46.55,9.34 47.91,10.42 49.13,11.66 50.41,12.80 51.77,13.91 52.94,15.22 53.71,16.84 54.25,18.56 55.00,20.12 56.25,21.46 57.81,22.79 59.20,24.31 60.17,26.06 60.86,27.93 61.57,29.86Z"/><path d="m40 31 5-3 3 .2 4-3.2 2 .2 5-3M22 50l-2 3.4-1 2.1"/></svg><div id="brandText"><h1 id="title">Bark</h1><div class="small" id="material">Material study &nbsp;01</div></div></div>
+<div class="tools">
+<button class="round" id="togglespin" aria-pressed="false" aria-label="Auto rotate" title="Auto rotate"><svg class="icon" viewBox="0 0 24 24"><path d="M6.5 4.2 19 12 6.5 19.8Z" fill="currentColor"/></svg><span>Rotate</span></button>
+<button class="round" id="light" aria-label="Switch to raking light" aria-pressed="false" title="Switch lighting"><svg class="icon" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4.8"/><path d="M12 1v3m0 16v3M1 12h3m16 0h3M4.25 4.25 6.35 6.35m11.3 11.3 2.1 2.1M4.25 19.75l2.1-2.1m11.3-11.3 2.1-2.1"/></svg></button>
+<button class="round" id="clean" title="Hide controls" aria-label="Hide controls"><svg class="icon" viewBox="0 0 24 24"><path d="M3 9V3h6m6 0h6v6M3 15v6h6m6 0h6v-6"/></svg></button>
+</div>
+
+<div id="gradeControls">
+<div id="grades" role="group" aria-label="Rendering quality">
+<button class="grade" data-grade="0" aria-pressed="true" title="Standard · Lightweight geometry (S)"><svg viewBox="0 0 16 16"><path d="M3 13V9"/><path opacity=".28" d="M8 13V6m5 7V3"/></svg>Standard</button>
+<button class="grade" data-grade="1" aria-pressed="false" title="High · Detailed geometry and 4K maps (H)"><svg viewBox="0 0 16 16"><path d="M3 13V9m5 4V6"/><path opacity=".28" d="M13 13V3"/></svg>High</button>
+<button class="grade" data-grade="2" aria-pressed="false" title="Ultra · Relief, self-shadow and fine grain (U)"><svg viewBox="0 0 16 16"><path d="M3 13V9m5 4V6m5 7V3"/></svg>Ultra</button>
+</div>
+<button class="round" id="macro" aria-label="Macro view" aria-pressed="false" title="Toggle macro view (M)"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="4.7"/><path d="M9 3H5a2 2 0 0 0-2 2v4m12-6h4a2 2 0 0 1 2 2v4M3 15v4a2 2 0 0 0 2 2h4m6 0h4a2 2 0 0 0 2-2v-4"/></svg><span>Macro</span></button>
+<div id="statusnote" role="status" aria-live="polite"></div>
+</div></header>
+<button id="restore" class="round" aria-label="Show controls"><svg class="icon" viewBox="0 0 24 24"><path d="M3 9h6V3m6 0v6h6M3 15h6v6m6 0v-6h6"/></svg></button>
+<div id="hint">Preparing the model…</div>
+<footer>
+<div id="nameplate"><span class="small" id="scale">≈ 36.6 cm</span><span id="tech">Scan + photographs</span></div>
+<div class="tabset" role="group" aria-label="View">
+<button class="tab" aria-pressed="true" data-mode="0"><svg viewBox="0 0 26 22"><path d="M2 16c1-14 20-14 22 0l-4 .4C19 7 7 7 6 16Z"/><path d="m8 7.2 1.5 3m6.7-3.8-1.1 3.1m5.7.1L18 12"/></svg>Outer bark</button>
+<button class="tab" aria-pressed="false" data-mode="1"><svg viewBox="0 0 26 22"><path d="M2 6h4c1 10 13 10 14 0h4C22 20.5 4 20.5 2 6Z"/><path d="M9 6.3C10 11 16 11 17 6.3"/></svg>Inner wood</button>
+<button class="tab" aria-pressed="false" data-mode="2"><svg viewBox="0 0 26 22"><path d="M17 5.8 7 3C1 2-.2 14 5.5 15.2L16 18"/><ellipse cx="18" cy="12" rx="5.5" ry="6.3"/><ellipse cx="18" cy="12" rx="2.3" ry="3.1"/><path d="m5 7 5.5 1.5M5 11l4 1"/></svg>Trunk</button>
+</div>
+<div class="tooldock"><div id="zoom"><button id="out" aria-label="Zoom out"><svg class="icon" viewBox="0 0 24 24"><path d="M5 12h14"/></svg></button><i></i><button id="in" aria-label="Zoom in"><svg class="icon" viewBox="0 0 24 24"><path d="M5 12h14M12 5v14"/></svg></button></div>
+<button class="round" id="reset" title="Reset view" aria-label="Reset view"><svg class="icon" viewBox="0 0 24 24"><path d="M4.1 10a8 8 0 1 1 1 6M4 4v6h6"/></svg></button></div>
+</footer>
+<script src="viewer.js"></script>
+</body></html>
