@@ -107,6 +107,13 @@ body.close .round,body.close #zoom{background:var(--panel)}
 body.close .round[aria-pressed=true]{background:var(--active)}
 body.hide #restore{background:var(--panel)}
 body.hide #grades{pointer-events:none}
+body.rake .round[aria-pressed=true]{background:var(--active);color:var(--on)}
+body.close.rake #rings,body.close.rake #brandText{filter:none}
+body.close.rake #zoom,body.close.rake .round:not([aria-pressed=true]){background:#302d28bd}
+body.close.rake .brand{background:#302d28bd}
+body.close:not(.rake) .brand{background:#faf9f2b8}
+#hint:empty{display:none}
+
 @media(max-width:1060px){
 #macro{width:43px;height:43px;padding:0}#macro span{display:none}.grade{min-width:73px;padding:0 13px;gap:6px}#gradeControls{gap:7px}
 }
@@ -180,5 +187,5 @@ body.hide #grades{pointer-events:none}
 <div class="tooldock"><div id="zoom"><button id="out" aria-label="Zoom out"><svg class="icon" viewBox="0 0 24 24"><path d="M5 12h14"/></svg></button><i></i><button id="in" aria-label="Zoom in"><svg class="icon" viewBox="0 0 24 24"><path d="M5 12h14M12 5v14"/></svg></button></div>
 <button class="round" id="reset" title="Reset view" aria-label="Reset view"><svg class="icon" viewBox="0 0 24 24"><path d="M4.1 10a8 8 0 1 1 1 6M4 4v6h6"/></svg></button></div>
 </footer>
-<script src="viewer.js"></script>
+<script src="viewer.js?v=2"></script>
 </body></html>
